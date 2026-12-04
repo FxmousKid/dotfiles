@@ -152,6 +152,10 @@ alternate manifest with `INSTALL_TOOLS_MANIFEST=/path/to/tools.sh`.
 - `ssh/config` — your live one differs per machine, so do it by hand.
 - `~/.gitconfig` — not in the repo yet. To add it: put `git/gitconfig` in the
   repo, add a `git` row, and `git) link "$DOTFILES/git/gitconfig" "$HOME/.gitconfig" ;;`.
+- Karabiner's rule is linked into `assets/complex_modifications/`, which only
+  offers it to Karabiner-Elements — enabling it, and granting Accessibility to
+  the maximize script's binary, are two manual steps. See
+  [karabiner/ → setup on a new machine](../karabiner/README.md#setup-on-a-new-machine).
 
 ## Notes
 
