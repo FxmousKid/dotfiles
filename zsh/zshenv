@@ -15,7 +15,7 @@ export XDG_MUSIC_DIR="$HOME/Music"
 
 # --- zsh ---------------------------------------------------------------------
 export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
-export HISTFILE="$ZDOTDIR/zsh_history"
+export HISTFILE="$ZDOTDIR/.zsh_history"   # same path supercharge sets
 
 # --- Custom roots ------------------------------------------------------------
 export RELEASES="$HOME/Releases"          # prebuilt binaries / version managers

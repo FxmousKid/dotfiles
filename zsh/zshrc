@@ -12,29 +12,121 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-# --- Plugins (Zap) -----------------------------------------------------------
-if [[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/zap/zap.zsh" ]]; then
-  source "${XDG_DATA_HOME:-$HOME/.local/share}/zap/zap.zsh"
-  plug "zsh-users/zsh-autosuggestions"      # grey history hint, accept with →
-  plug "zap-zsh/supercharge"                # sane history / keybind defaults
-  plug "zsh-users/zsh-syntax-highlighting"
-  plug "romkatv/powerlevel10k"              # the prompt (single source of truth)
-fi
-
-# --- Completion --------------------------------------------------------------
-# macOS Docker CLI completions must be on fpath *before* compinit runs.
+# --- Completion fpath --------------------------------------------------------
+# Must be on fpath *before* compinit, which the supercharge plugin runs below.
 if [[ "$OSTYPE" == darwin* && -d "$HOME/.docker/completions" ]]; then
   fpath=("$HOME/.docker/completions" $fpath)
 fi
-# Initialise the completion system exactly once, cached; rebuild at most daily.
-autoload -Uz compinit
-_zcompdump="${ZDOTDIR:-$HOME}/.zcompdump"
-if [[ -f "$_zcompdump" && -z "$(find "$_zcompdump" -mtime +1 2>/dev/null)" ]]; then
-  compinit -C -d "$_zcompdump"     # fresh cache -> skip security scan (fast)
-else
-  compinit -d "$_zcompdump"        # missing / stale -> full rebuild
+
+# --- Plugins (Zap) -----------------------------------------------------------
+# Speed knobs, read by the plugins at load / first prompt:
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1   # don't re-wrap every widget before each prompt
+ZSH_HIGHLIGHT_MAXLENGTH=512       # don't highlight huge pasted lines
+# Highlighter: fast-syntax-highlighting (~2-3x cheaper per key), themed below to
+# show zsh-syntax-highlighting's default colors. ZSH_HIGHLIGHTER=zsh-syntax-highlighting
+# (set before this file) switches back to the original plugin.
+: ${ZSH_HIGHLIGHTER:=fast-syntax-highlighting}
+# fsh downloads a "secondary theme" from GitHub on first load unless this file
+# exists. We don't use one (see secondary= below), so an empty file is enough.
+FAST_WORK_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/fast-syntax-highlighting"
+[[ -e $FAST_WORK_DIR/secondary_theme.zsh ]] || { mkdir -p -- "$FAST_WORK_DIR" && : >> "$FAST_WORK_DIR/secondary_theme.zsh"; }
+if [[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/zap/zap.zsh" ]]; then
+  source "${XDG_DATA_HOME:-$HOME/.local/share}/zap/zap.zsh"
+  plug "zsh-users/zsh-autosuggestions"      # grey history hint, accept with →
+  plug "zap-zsh/supercharge"                # history / keybind defaults + compinit (cached, rebuilt daily)
+  if [[ $ZSH_HIGHLIGHTER == zsh-syntax-highlighting ]]; then
+    plug "zsh-users/zsh-syntax-highlighting"
+  else
+    plug "zdharma-continuum/fast-syntax-highlighting"
+  fi
+  plug "romkatv/powerlevel10k"              # the prompt (single source of truth)
 fi
-unset _zcompdump
+
+# fast-syntax-highlighting, colored like zsh-syntax-highlighting's defaults.
+# Each key is fsh's name. The comment says which zsh-syntax-highlighting style
+# it copies; "none" means z-sy-h leaves that text uncolored.
+if (( ${+FAST_HIGHLIGHT_STYLES} )); then
+  ZSH_HIGHLIGHT_MAXLENGTH=512   # fsh resets it to 10000 on load
+  # No per-command "chromas": z-sy-h has none, and fsh's git/make ones run
+  # git/make while you type.
+  for _k in ${(k)FAST_HIGHLIGHT[(I)chroma-*]}; do unset "FAST_HIGHLIGHT[$_k]"; done; unset _k
+  FAST_HIGHLIGHT[use_brackets]=0   # z-sy-h's bracket highlighter is off by default
+  FAST_HIGHLIGHT_STYLES+=(
+    default                               none
+    unknown-token                         fg=red,bold
+    reserved-word                         fg=yellow
+    double-sq-bracket                     fg=yellow             # [[ is a reserved word
+    double-paren                          fg=yellow             # (( likewise
+    alias                                 fg=green              # arg0
+    builtin                               fg=green              # arg0
+    function                              fg=green              # arg0
+    command                               fg=green              # arg0
+    hashed-command                        fg=green              # arg0
+    single-sq-bracket                     fg=green              # [ is a builtin
+    precommand                            fg=green,underline
+    suffix-alias                          fg=green,underline
+    global-alias                          fg=cyan
+    subcommand                            none                  # `git commit`: plain argument
+    commandseparator                      none
+    path                                  underline
+    path-to-dir                           underline             # z-sy-h: path
+    path_pathseparator                    ''
+    globbing                              fg=blue
+    globbing-ext                          fg=blue               # z-sy-h: globbing
+    history-expansion                     fg=blue
+    single-hyphen-option                  none
+    double-hyphen-option                  none
+    back-quoted-argument                  none
+    single-quoted-argument                fg=yellow
+    double-quoted-argument                fg=yellow
+    dollar-quoted-argument                fg=yellow
+    back-or-dollar-double-quoted-argument fg=cyan
+    back-dollar-quoted-argument           fg=cyan
+    assign                                none
+    assign-array-bracket                  none
+    variable                              none
+    redirection                           fg=yellow
+    here-string-tri                       fg=yellow             # <<< is a redirection
+    here-string-text                      fg=yellow             # z-sy-h colors the usual quoted form; a bare word would stay plain there
+    here-string-var                       none
+    exec-descriptor                       none                  # z-sy-h: numeric-fd / named-fd
+    comment                               fg=black,bold
+    mathvar                               none
+    mathnum                               none
+    matherr                               none
+    for-loop-variable                     none
+    for-loop-operator                     none
+    for-loop-number                       none
+    for-loop-separator                    none
+    case-input                            none
+    case-parentheses                      none
+    case-condition                        none
+    paired-bracket                        none
+    bracket-level-1                       none
+    bracket-level-2                       none
+    bracket-level-3                       none
+    correct-subtle                        none
+    incorrect-subtle                      none
+    subtle-separator                      none
+    subtle-bg                             none
+    recursive-base                        fg=yellow             # eval "…": z-sy-h shows a yellow string
+    secondary                             ''                    # no second theme for eval strings
+  )
+fi
+# The history lookup takes ~0.02 ms, so a background job per keystroke costs
+# more than it saves. Keep suggestions synchronous.
+unset ZSH_AUTOSUGGEST_USE_ASYNC
+
+# --- Completion --------------------------------------------------------------
+# supercharge already ran compinit. Only fall back if Zap/supercharge is missing.
+(( $+functions[compdef] )) || { autoload -Uz compinit && compinit -C; }
+
+# --- History -----------------------------------------------------------------
+# supercharge points HISTFILE at $ZDOTDIR/.zsh_history (zshenv agrees). Atuin is the
+# real record; `hist-from-atuin` copies it into this file so suggestions come
+# from in-memory history instead of a process per keystroke.
+HISTFILE="${ZDOTDIR:-$HOME}/.zsh_history"
+setopt SHARE_HISTORY   # commands from other panes become suggestions right away (as with atuin)
 
 # --- Prompt theme ------------------------------------------------------------
 # Reconfigure with `p10k configure`. Config lives at $ZDOTDIR/.p10k.zsh.
@@ -206,14 +298,94 @@ fi
 
 # --- Tool integrations -------------------------------------------------------
 # atuin (searchable shell history UI)
-command -v atuin &>/dev/null && eval "$(atuin init zsh)"
+if command -v atuin &>/dev/null; then
+  eval "$(atuin init zsh)"
+  # atuin init makes autosuggestions run `atuin search` on every keystroke
+  # (~20 ms each, ~170 ms cold): that was the typing lag. Read zsh's history
+  # instead, which hist-from-atuin fills from atuin.
+  ZSH_AUTOSUGGEST_STRATEGY=(histcache)
+  # The plain history strategy scans the whole history on every key (~5 ms with
+  # ~12k entries). Two shortcuts with identical results:
+  #  - you're typing along the current hint -> it is still the newest match;
+  #  - a shorter prefix had no match        -> a longer one has none either.
+  # History only changes between commands, so the cache resets in precmd.
+  typeset -g _zas_prefix= _zas_sugg= _zas_valid=0
+  _zsh_autosuggest_strategy_histcache() {
+    local p=$1
+    if (( _zas_valid )) && [[ $p == "$_zas_prefix"* ]]; then
+      if [[ -z $_zas_sugg || $_zas_sugg == "$p"* ]]; then
+        typeset -g suggestion=$_zas_sugg _zas_prefix=$p
+        return
+      fi
+    fi
+    _zsh_autosuggest_strategy_history "$p"
+    typeset -g _zas_prefix=$p _zas_sugg=$suggestion _zas_valid=1
+  }
+  _zas_reset() { _zas_valid=0 }
+  precmd_functions+=(_zas_reset)
 
-# nvm (node version manager) — node + npm. The dotfiles installer runs nvm's
-# script with PROFILE=/dev/null so it never appends to this file (it's a repo
-# symlink); sourcing happens here instead, skipped on machines without nvm.
-# (nvm's bundled completion is bash-only; not sourced.)
+  # Atuin's stock preexec runs `atuin history start` synchronously, so every
+  # command waits 10–40 ms before it starts. Do the whole start→end in one
+  # background job instead: precmd drops "exit duration" into a file, the job
+  # waits for it, then calls `history end` with the same id. Same data in atuin.
+  # Set ATUIN_SYNC_HOOKS=1 before this line to keep atuin's original hooks.
+  if [[ -z ${ATUIN_SYNC_HOOKS-} ]] && (( $+functions[_atuin_preexec] && $+functions[_atuin_precmd] )); then
+    zmodload zsh/zselect
+    typeset -g _atuin_dir="${TMPDIR:-/tmp}/atuin-hooks-$UID" _atuin_job=
+    [[ -d $_atuin_dir ]] || mkdir -p -m 700 -- "$_atuin_dir"
+    _atuin_preexec() {
+      typeset -g __atuin_preexec_time=$EPOCHREALTIME
+      typeset -g _atuin_job="$_atuin_dir/$$.$EPOCHSECONDS.$RANDOM"
+      local cmd=$1 job=$_atuin_job shell=$$
+      {
+        local id exit duration
+        id=$(atuin history start -- "$cmd" 2>/dev/null)
+        until [[ -e $job.done ]]; do              # wait for the command to finish
+          kill -0 $shell 2>/dev/null || return    # shell closed mid-command
+          zselect -t 20                           # 0.2 s, builtin (no sleep process)
+        done
+        read -r exit duration < "$job.done"; rm -f -- "$job.done"
+        [[ -n $id ]] && ATUIN_LOG=error atuin history end --exit "$exit" ${duration:+--duration=$duration} -- "$id"
+      } &>/dev/null &!
+    }
+    _atuin_precmd() {
+      local EXIT=$? now=$EPOCHREALTIME duration
+      [[ -n $_atuin_job ]] || return
+      [[ -n $__atuin_preexec_time ]] && printf -v duration %.0f $(( (now - __atuin_preexec_time) * 1000000000 ))
+      print -r -- "$EXIT $duration" >| "$_atuin_job.done"
+      _atuin_job=
+    }
+  fi
+  # Unique commands, oldest first, multi-line ones kept. Old file -> .bak.
+  hist-from-atuin() {
+    local -a cmds
+    cmds=("${(@0)$(atuin history list --cmd-only --print0)}") || return 1
+    cmds=(${cmds:#})                              # drop empties
+    cmds=("${(@Oa)${(@u)${(@Oa)cmds}}}")          # dedupe, keep the latest use
+    (( ${#cmds} )) || { echo "hist-from-atuin: atuin returned nothing" >&2; return 1; }
+    [[ -f "$HISTFILE" ]] && cp -p -- "$HISTFILE" "$HISTFILE.bak"
+    local tmp="$HISTFILE.tmp.$$" c
+    { for c in "${cmds[@]}"; do print -r -- "${c//$'\n'/\\$'\n'}"; done } >| "$tmp" \
+      && chmod 600 "$tmp" && mv -f -- "$tmp" "$HISTFILE" || { rm -f -- "$tmp"; return 1; }
+    fc -R "$HISTFILE"   # load the new file into this shell
+    echo "hist-from-atuin: ${#cmds} commands -> $HISTFILE (old copy: $HISTFILE.bak)"
+  }
+fi
+
+# nvm (node version manager), loaded lazily. Sourcing nvm.sh cost 150–400 ms
+# on every new shell. Put the default node on PATH directly, and only source
+# nvm the first time `nvm` runs. The installer uses PROFILE=/dev/null, so it
+# never appends to this file (a repo symlink).
 export NVM_DIR="$HOME/.nvm"
-[[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh"
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+  () {
+    local def="$(<"$NVM_DIR/alias/default" 2>/dev/null)" bin
+    bin=( "$NVM_DIR"/versions/node/v${${def#v}:-x}*/bin(N/nOn[1]) )   # newest match for the alias, e.g. v23* or any
+    [[ -z "$bin" ]] && bin=( "$NVM_DIR"/versions/node/*/bin(N/nOn[1]) )
+    [[ -n "$bin" ]] && path=("$bin[1]" $path)
+  }
+  nvm() { unfunction nvm; source "$NVM_DIR/nvm.sh" && nvm "$@"; }
+fi
 
 # SDKMAN owns all JDK versions. The installer uses rcupdate=false because this
 # file is a repo symlink, so initialize the version manager here explicitly.
