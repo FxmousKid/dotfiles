@@ -46,7 +46,12 @@ the original zjstatus styling. A bare CLI
 cached old template. Until that session is eventually replaced, use the keyboard
 shortcuts above or `zellij action new-tab --layout zj-minimal`.
 
-See [diagnostic results](../reports/zellij-performance.md) for measurements.
+Use zellij **0.46.1 or newer**. 0.44.3 waited a fixed 10 ms before every redraw
+(`REPAINT_DELAY_MS`), adding ~12 ms to every keystroke. 0.46.1 redraws at once
+when output answers typed input (~+5 ms headless, ~+0 ms at the pixel level), and
+the same config works unchanged. Sessions started on 0.44.3 keep the old
+behavior until they are replaced. See [termbench](../reports/termbench/README.md)
+for the measurements, layer by layer.
 
 New shells call Claude directly. In an already-open shell, run
 `unfunction claude 2>/dev/null` to remove the old wrapper without restarting the
