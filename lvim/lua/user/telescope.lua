@@ -52,10 +52,11 @@ local file_ignore_patterns = {
 	"%.tar.gz",
 }
 
+-- LunarVim passes lvim.builtin.telescope to telescope.setup() when telescope
+-- first loads. Calling setup() here too loaded telescope at startup and
+-- overrode LunarVim's own settings with a second setup.
 lvim.builtin.telescope.defaults.file_ignore_patterns = file_ignore_patterns
 
-require("telescope").setup({
-	defaults = {
-		file_ignore_patterns = file_ignore_patterns,
-	},
-})
+lvim.builtin.telescope.on_config_done = function(telescope)
+	pcall(telescope.load_extension, "file_browser")
+end

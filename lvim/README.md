@@ -8,9 +8,21 @@ Built on LunarVim 1.4 (Neovim 0.9).
 ## How it loads
 
 `config.lua` is the entry point — it `require()`s everything else: options →
-python LSP → keybinds → plugins → per-plugin setup → snippets → custom commands.
+python LSP → keybinds → plugins → telescope/nvim-tree options → custom commands.
 A `lua/local.lua` (gitignored) is loaded last if present, for machine-local or
 private overrides.
+
+Extra plugins load on demand, not at startup. Each loads on its command,
+filetype or first `require` (see `lua/plugins.lua`) and runs its
+`lua/user/<plugin>.lua` setup from its `config` at that moment. C snippets register
+on the first Insert mode. Keymaps must not `require()` a plugin at the top of a
+file (`kb_telescope.lua` requires telescope on first use).
+
+Startup measured in the real UI (`--startuptime`): dashboard 210–375 ms →
+88–130 ms, opening a file 250–500 ms → 144–163 ms (44 → 14 plugins on the
+dashboard). C/C++/Python files also load cscope_maps + gutentags, and through
+cscope's telescope picker, telescope. Typing latency in Insert mode equals bare
+`nvim -u NONE` (see ../reports/termbench).
 
 ## Layout
 

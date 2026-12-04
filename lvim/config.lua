@@ -23,26 +23,18 @@ require('user.python_lsp')
 require('keybinds')
 require('plugins')
 
--- On a pristine install these modules do not exist until Lazy has cloned the
--- custom plugin graph. Configure them at LazyDone on every startup so the
--- first run is as clean as subsequent runs.
-vim.api.nvim_create_autocmd("User", {
-  pattern = "LazyDone",
-  once = true,
-  callback = function()
-    require('user.telescope')
-    require('user.nvim-tree_config')
-    require('user.neogen')
-    require('user.codesnap')
-    require('user.clangd_extensions')
-    require('user.cscope_maps')
-    require('user.remote-sshfs')
-    require('user.nvim-ts-autotag')
-  end,
-})
+-- These only set lvim.builtin options, so they run now. Per-plugin setup
+-- (lua/user/<plugin>.lua) runs from each plugin's config in lua/plugins.lua,
+-- when that plugin first loads.
+require('user.telescope')
+require('user.nvim-tree_config')
 
--- snippets
-require('snippets.c')
+-- snippets: registered on first Insert mode, when LunarVim loads LuaSnip anyway
+-- (requiring them here loaded LuaSnip at startup).
+vim.api.nvim_create_autocmd("InsertEnter", {
+  once = true,
+  callback = function() require('snippets.c') end,
+})
 
 -- commands
 reload('custom_commands.FoldBlockComments')

@@ -4,15 +4,34 @@ lvim.plugins = {
 	{ "github/copilot.vim", event = "InsertEnter" },
 	-- Fedora 44's GCC 15 rejects the older bundled Oniguruma C signatures.
 	-- Clang builds the same native module cleanly and is an installer dependency.
-	{ "fxmouskid/codesnap.nvim", build = "CC=clang make build_generator" },
-	{ "p00f/clangd_extensions.nvim" },
+	-- Lazy-loading below: each plugin loads on its command, filetype or first
+	-- use, and runs its lua/user/<name>.lua setup then (it used to load at
+	-- startup through a LazyDone hook: ~75 ms of every launch).
+	{
+		"fxmouskid/codesnap.nvim",
+		build = "CC=clang make build_generator",
+		cmd = { "CodeSnap", "CodeSnapSave", "CodeSnapASCII", "CodeSnapHighlight", "CodeSnapSaveHighlight" },
+		config = function() require("user.codesnap") end,
+	},
+	{
+		"p00f/clangd_extensions.nvim",
+		ft = { "c", "cpp", "objc", "objcpp", "cuda" },
+		config = function() require("user.clangd_extensions") end,
+	},
 	{ "Djancyp/better-comments.nvim" },
 	{ "mg979/vim-visual-multi" },
-	{ "mfussenegger/nvim-jdtls" },
+	{ "mfussenegger/nvim-jdtls", ft = "java" },
 	{ "j-hui/fidget.nvim" }, -- Better Notifications
-	{ "windwp/nvim-ts-autotag" },
+	{
+		"windwp/nvim-ts-autotag",
+		ft = { "html", "xml", "javascript", "javascriptreact", "typescript", "typescriptreact",
+			"vue", "svelte", "astro", "php", "markdown" },
+		config = function() require("user.nvim-ts-autotag") end,
+	},
 	{
 		"danymat/neogen",
+		cmd = "Neogen",
+		config = function() require("user.neogen") end,
 		-- Uncomment next line if you want to follow only stable versions
 		-- version = "*"
 	},
@@ -20,6 +39,10 @@ lvim.plugins = {
 
 	{
 		"ludovicchabant/vim-gutentags",
+		-- Its cscope_maps module needs :Cscope to exist, so it loads with
+		-- cscope_maps, only where tags are built (fd -e c -e h -e py below).
+		ft = { "c", "cpp", "python" },
+		dependencies = { "dhananjaylatkar/cscope_maps.nvim" },
 		init = function()
 			vim.g.gutentags_modules = {"cscope_maps"} -- This is required. Other config is optional
 			vim.g.gutentags_cscope_build_inverted_index_maps = 1
@@ -34,33 +57,32 @@ lvim.plugins = {
 
 	{
 		"nosduco/remote-sshfs.nvim",
+		-- Parsing the ssh configs took ~27 ms of every startup.
+		cmd = { "RemoteSSHFSConnect", "RemoteSSHFSDisconnect", "RemoteSSHFSEdit",
+			"RemoteSSHFSFindFiles", "RemoteSSHFSLiveGrep", "RemoteSSHFSReload" },
 		dependencies = {
 			"nvim-telescope/telescope.nvim",
 			"nvim-lua/plenary.nvim"
 		},
-		opts = {
-		-- Refer to the configuration section below
-		-- or leave empty for defaults
-		}
+		config = function() require("user.remote-sshfs") end,
 	},
 
 	{
 		"dhananjaylatkar/cscope_maps.nvim",
+		ft = { "c", "cpp", "python" },
+		cmd = { "Cs", "Cscope", "CsPrompt", "CsStackView", "Cstag" },
+		config = function() require("user.cscope_maps") end,
 		dependencies = {
 			"nvim-telescope/telescope.nvim",
 			-- "ibhagwan/fzf-lua", -- optional [for picker="fzf-lua"]
 			-- "echasnovski/mini.pick", -- optional [for picker="mini-pick"]
 			-- "folke/snacks.nvim", -- optional [for picker="snacks"]
 		},
-		opts = {
-		-- USE EMPTY FOR DEFAULT OPTIONS
-		-- DEFAULTS ARE LISTED BELOW
-		},
 	},
 
 	{
 		"FabijanZulj/blame.nvim",
-		lazy = false,
+		cmd = "BlameToggle",
 		config = function()
 			require('blame').setup {}
 		end,
@@ -71,6 +93,7 @@ lvim.plugins = {
 
 	{
 		"let-def/texpresso.vim",
+		ft = "tex",
 	},
 
 	{
@@ -92,11 +115,13 @@ lvim.plugins = {
 
 	{
 		"meznaric/key-analyzer.nvim",
+		cmd = "KeyAnalyzer",
 		opts = {}
 	},
 
 	{
 		"folke/todo-comments.nvim",
+		event = { "BufReadPost", "BufNewFile" },
 		dependencies = { "nvim-lua/plenary.nvim" },
 		opts = {
 			-- your configuration comes here
@@ -106,21 +131,13 @@ lvim.plugins = {
 	},
 
 	{
+		-- Loaded by telescope itself (see on_config_done in lua/user/telescope.lua).
+		-- lazy = false here used to pull telescope + treesitter into startup (~29 ms).
 		"nvim-telescope/telescope-file-browser.nvim",
-		lazy = false,
-		dependencies = {
-			"nvim-telescope/telescope.nvim",
-			"nvim-lua/plenary.nvim"
-		},
-		config = function()
-			require("telescope").load_extension("file_browser")
-		end,
+		lazy = true,
 	},
 
-	{
-		"MunifTanjim/nui.nvim",
-		lazy = false
-	},
+	{ "MunifTanjim/nui.nvim", lazy = true }, -- loaded by noice
 
 	{
 		"rcarriga/nvim-dap-ui",

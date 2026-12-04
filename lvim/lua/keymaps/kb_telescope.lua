@@ -1,6 +1,10 @@
 local common = require("keymaps.common")
 local keymap_opts = common.keymap_opts
-local telescope = require("telescope.builtin")
+-- Required on first use, not here: this file runs at startup and an eager
+-- require pulled telescope (and treesitter) into every launch.
+local telescope = setmetatable({}, {
+	__index = function(_, picker) return require("telescope.builtin")[picker] end,
+})
 
 vim.keymap.set("n", "<Space>tf", function() telescope.find_files() end,
 	vim.tbl_extend("force", keymap_opts, { desc = "Find Files" }))
@@ -20,7 +24,8 @@ vim.keymap.set("n", "<Space>td", function() telescope.lsp_definitions() end,
 	vim.tbl_extend("force", keymap_opts, { desc = "Definitions" }))
 vim.keymap.set("n", "<Space>ti", function() telescope.lsp_implementations() end,
 	vim.tbl_extend("force", keymap_opts, { desc = "Implementations" }))
-vim.keymap.set("n", "<Space>tp", function() telescope.projects() end,
+-- projects is an extension, not a builtin picker (telescope.builtin.projects is nil).
+vim.keymap.set("n", "<Space>tp", "<cmd>Telescope projects<cr>",
 	vim.tbl_extend("force", keymap_opts, { desc = "Projects" }))
 vim.keymap.set("n", "<Space>tc", "<cmd>Telescope file_browser path=%:p:h select_buffer=true<cr>",
 	vim.tbl_extend("force", keymap_opts, { desc = "File Browser" }))
