@@ -5,12 +5,17 @@ into native fullscreen. Karabiner runs it (see `karabiner/alacritty.json`).
 
 ## Files
 
-- `maximize-windowed` — the shell entry point Karabiner calls. Compiles the Swift
-  source on first run and whenever it changes.
+- `maximize-windowed` — the shell entry point Karabiner calls. Builds the Swift
+  source on first run, and again whenever the source, the CPU architecture or
+  the macOS major version changes.
 - `maximize-windowed.swift` — the Swift source.
-- `maximize-windowed.bin` — the compiled binary. Stays at this exact path on
-  purpose: macOS grants accessibility permission per executable, so moving it
-  means re-approving it in System Settings.
+- `maximize-windowed.bin` — the compiled binary. Built per machine and not
+  committed (see below), but kept at this exact path.
+- `maximize-windowed.stamp` — records the arch, macOS major version and source
+  checksum the binary was built from. This is what decides a rebuild; mtimes
+  cannot, because a fresh `git clone` stamps every file with the same checkout
+  time, so `source -nt binary` reads false even for a binary from another
+  machine.
 
 ## Usage
 
@@ -53,7 +58,41 @@ this window on?" test miss, so the window jumped back to the laptop.
 `--dry-run` prints the screen it picked and the rect it computed, which is the
 fastest way to check this after changing displays.
 
+## Why the binary is not committed
+
+A Swift binary carries the `minos` of the machine that built it. One built on
+macOS 26 aborts in dyld on macOS 15 before `main()` ever runs:
+
+```
+dyld: Library not loaded: /usr/lib/swift/libswift_DarwinFoundation2.dylib
+      (built for macOS 26.0 which is newer than running OS)
+```
+
+That exits 134, and Karabiner discards whatever the script prints — so the
+keybind just silently does nothing. Committing the binary made every machine
+inherit whichever one was built last, so each machine now builds its own.
+
+The entry point also treats any launch failure as a reason to rebuild once and
+retry, which covers a binary copied in by hand or a stamp that went missing.
+
+## When the shortcut does nothing
+
+Read the log — every failure lands there, including the ones Karabiner swallows:
+
+```sh
+tail -20 "${TMPDIR:-/tmp}/alacritty-windowed-maximize.log"
+```
+
+Then run `maximize-windowed --dry-run` by hand, which prints the same diagnosis
+to the terminal.
+
 ## Notes
 
 macOS only. Needs accessibility permission and the Xcode command line tools.
 Karabiner runs `$HOME/.dotfiles/alacritty/scripts/maximize-windowed`.
+
+Accessibility permission turned out not to be per executable: a freshly built
+binary, at a path macOS had never seen, was trusted immediately. macOS credits
+the request to the process that launched it — Alacritty, or Karabiner — so a
+rebuild does not need re-approving in System Settings. The path stays fixed
+anyway; nothing is gained by moving it.

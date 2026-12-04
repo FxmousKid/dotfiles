@@ -1,11 +1,18 @@
 #!/bin/sh
 
-# Entry point Karabiner calls. Compiles maximize-windowed.swift on first run (and
-# whenever the source changes), then hands over the arguments it was given.
+# Entry point Karabiner calls. Builds maximize-windowed.swift on first run, and
+# again whenever the source, the CPU architecture or the macOS major version
+# changes.
 #
-# The binary deliberately stays at this fixed path: macOS grants accessibility
-# permission per executable, so relocating it means re-approving it in System
-# Settings before the shortcut works again.
+# The binary stays at this fixed path but is deliberately NOT committed: a build
+# carries the minos of the machine that produced it, so one built on macOS 26
+# aborts in dyld on macOS 15 — libswift_DarwinFoundation2.dylib simply is not
+# there to load — and the shortcut dies silently, because Karabiner discards
+# whatever this script prints. Every machine builds its own.
+#
+# Staleness is tracked with a stamp file rather than mtimes: a fresh `git clone`
+# stamps every file with the same checkout time, so `src -nt bin` reads false
+# even when the binary came from another machine entirely.
 
 set -eu
 
@@ -13,6 +20,7 @@ set -eu
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 src="$script_dir/maximize-windowed.swift"
 bin="$script_dir/maximize-windowed.bin"
+stamp="$script_dir/maximize-windowed.stamp"
 log="${TMPDIR:-/tmp}/alacritty-windowed-maximize.log"
 
 note() {
@@ -28,10 +36,24 @@ if [ "${MAXIMIZE_WINDOWED_DEBUG:-0}" = 1 ]; then
 	note "invoked args=$*"
 fi
 
-if [ ! -x "$bin" ] || [ "$src" -nt "$bin" ]; then
+# What this machine should have built. The macOS major version is what decides
+# which Swift runtime dylibs exist, so it belongs in the identity; the patch
+# level does not, and would only force needless rebuilds.
+build_id() {
+	printf '%s %s %s\n' \
+		"$(uname -m)" \
+		"$(sw_vers -productVersion | cut -d. -f1)" \
+		"$(cksum <"$src")"
+}
+
+attempted_build=0
+
+build() {
+	attempted_build=1
+
 	if ! command -v swiftc >/dev/null 2>&1; then
 		note 'swiftc not found — install the Xcode command line tools'
-		exit 1
+		return 1
 	fi
 
 	note 'compiling'
@@ -42,21 +64,43 @@ if [ ! -x "$bin" ] || [ "$src" -nt "$bin" ]; then
 	if swiftc -O "$src" -o "$tmp_bin" >>"$log" 2>&1; then
 		chmod +x "$tmp_bin"
 		mv -f "$tmp_bin" "$bin"
-	else
-		rm -f "$tmp_bin"
-		note 'compile failed'
-		# An older build beats no window management at all.
-		if [ ! -x "$bin" ]; then
-			exit 1
-		fi
-		note 'falling back to the previous binary'
+		build_id >"$stamp"
+		return 0
+	fi
+
+	rm -f "$tmp_bin"
+	note 'compile failed'
+	return 1
+}
+
+run() {
+	set +e
+	output=$("$bin" "$@" 2>&1)
+	status=$?
+	set -e
+}
+
+if [ ! -x "$bin" ] || [ "$(build_id)" != "$(cat "$stamp" 2>/dev/null || true)" ]; then
+	# An older build beats no window management at all, so a failed compile is
+	# only fatal when there is nothing to fall back on.
+	if ! build && [ ! -x "$bin" ]; then
+		exit 1
 	fi
 fi
 
-set +e
-output=$("$bin" "$@" 2>&1)
-status=$?
-set -e
+run "$@"
+
+# A binary built for a newer macOS aborts in dyld before main() ever runs, which
+# no stamp can predict (a stamp written by hand, a binary copied in, a stamp
+# lost). Treat a launch failure as a reason to rebuild once and try again.
+if [ "$status" -ne 0 ] && [ "$attempted_build" -eq 0 ] &&
+	printf '%s' "$output" | grep -q 'Library not loaded\|dyld\[\|Bad CPU type'; then
+	note 'binary will not launch on this machine — rebuilding'
+
+	if build; then
+		run "$@"
+	fi
+fi
 
 if [ -n "$output" ]; then
 	note "$output"

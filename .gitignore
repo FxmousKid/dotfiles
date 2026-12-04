@@ -3,4 +3,7 @@ lvim/lua/local.lua
 .nvimlog
 Untitled
 *.bak
-maximize-windowed.direct-bin
+# Built per machine: a Swift binary carries the minos of the macOS that
+# produced it, so a committed one aborts in dyld on an older machine.
+maximize-windowed.bin
+maximize-windowed.stamp
