@@ -9,6 +9,8 @@ Karabiner-Elements rules (macOS).
 ## What it does
 
 - Left Control + Return → maximize the Alacritty window (windowed, not fullscreen).
+  That is the *post-swap* Control, i.e. the key physically marked Command: the
+  swap manipulators below run first, so the chord sees what they produced.
 - Swaps Left Command and Left Control inside Alacritty.
 
 ## Notes

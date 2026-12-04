@@ -83,16 +83,30 @@ Read the log — every failure lands there, including the ones Karabiner swallow
 tail -20 "${TMPDIR:-/tmp}/alacritty-windowed-maximize.log"
 ```
 
-Then run `maximize-windowed --dry-run` by hand, which prints the same diagnosis
-to the terminal.
+The two failures that have actually happened:
+
+- `accessibility permission is required` — the binary has no grant of its own.
+  See below; running it by hand will *not* reproduce this.
+- `Library not loaded` / exit 134 — a binary built for a newer macOS. The next
+  run rebuilds and heals itself.
+
+## Accessibility permission
+
+`maximize-windowed.bin` needs its own entry under System Settings → Privacy &
+Security → Accessibility. Two things make this easy to misdiagnose:
+
+- Run from a terminal it is trusted with no grant of its own, because macOS
+  credits the request to the terminal — `org.alacritty` holds the permission.
+  So testing by hand succeeds even while the keybind fails.
+- Karabiner's helpers hold the permission too, but a process Karabiner spawns
+  does not inherit it. Under Karabiner the binary is on its own, and without a
+  grant exits 1 with `accessibility permission is required`.
+
+The grant is tied to the binary, so a rebuild — a source edit, a macOS major
+upgrade — means re-approving it. That is rare, and it is why the path never
+moves.
 
 ## Notes
 
 macOS only. Needs accessibility permission and the Xcode command line tools.
 Karabiner runs `$HOME/.dotfiles/alacritty/scripts/maximize-windowed`.
-
-Accessibility permission turned out not to be per executable: a freshly built
-binary, at a path macOS had never seen, was trusted immediately. macOS credits
-the request to the process that launched it — Alacritty, or Karabiner — so a
-rebuild does not need re-approving in System Settings. The path stays fixed
-anyway; nothing is gained by moving it.
