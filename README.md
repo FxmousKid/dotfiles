@@ -42,8 +42,8 @@ Tap a tile to open that folder's README.
 <p align="center">
   <a href="zsh/README.md" title="zsh"><img alt="zsh" width="88" src="assets/icons/zsh.svg"></a>
   <a href="bash/README.md" title="bash"><img alt="bash" width="88" src="assets/icons/bash.svg"></a>
-  <a href="lvim/" title="lvim"><img alt="lvim" width="88" src="assets/icons/lvim.svg"></a>
-  <a href="nvim/README.md" title="nvim"><img alt="nvim" width="88" src="assets/icons/nvim.svg"></a>
+  <a href="nvim/README.md" title="nvim (main editor)"><img alt="nvim" width="88" src="assets/icons/nvim.svg"></a>
+  <a href="lvim/README.md" title="lvim (legacy)"><img alt="lvim" width="88" src="assets/icons/lvim.svg"></a>
   <a href="bob/README.md" title="bob"><img alt="bob" width="88" src="assets/icons/bob.svg"></a>
 </p>
 
@@ -77,8 +77,11 @@ Tap a tile to open that folder's README.
 ## How it fits together
 
 - **[install/](install/README.md)** — three small scripts: one links the
-  configs, one installs the CLI tools, one installs LunarVim (Neovim-via-bob
-  first). The first two are menu-driven; all are safe to re-run.
+  configs, one installs the CLI tools (Neovim 0.12 via bob among them), one
+  installs the legacy LunarVim on its own Neovim 0.10.4. The first two are
+  menu-driven; all are safe to re-run.
+- **[nvim/](nvim/README.md)** — the editor (`$EDITOR`): plain Neovim 0.12 with
+  LunarVim's look and keys. `lvim/` is the old LunarVim config, kept as a legacy editor.
 - **[zsh/](zsh/README.md)** — the shell setup: load order, PATH, and per-machine
   config via `hosts/`.
 - Every other folder has its own README with the details.

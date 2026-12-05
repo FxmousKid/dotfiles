@@ -3,7 +3,10 @@
 My LunarVim config. LunarVim provides the base (LSP, completion, telescope,
 treesitter, which-key, dap); these files add to and tweak it.
 
-Built on LunarVim 1.4 (Neovim 0.9).
+Built on LunarVim 1.4 (Neovim 0.9). **Legacy:** the main editor is now
+[`nvim`](../nvim/README.md), which carries this setup over to plain Neovim 0.12.
+`lvim` still works, on its own Neovim 0.10.4 (zshrc's `lvim` function puts it
+first on PATH).
 
 ## How it loads
 
