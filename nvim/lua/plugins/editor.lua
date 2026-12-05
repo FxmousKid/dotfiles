@@ -1,7 +1,6 @@
 -- Editing tools LunarVim ships: which-key, telescope, nvim-tree,
 -- toggleterm, project, gitsigns, comments, autopairs, bigfile.
 local icons = require("core.icons")
-local choices = require("core.choices")
 
 return {
 	{
@@ -341,10 +340,9 @@ return {
 		},
 	},
 
-	-- Comments: see core/choices.lua ------------------------------------
+	-- Comments: Comment.nvim (gc/gb, gcc/gbc, gcO/gco/gcA) ----------------
 	{
 		"numToStr/Comment.nvim",
-		cond = choices.comment == "comment",
 		event = "User FileOpened",
 		keys = {
 			{ "gc", mode = { "n", "v" } },
@@ -371,21 +369,6 @@ return {
 			})
 		end,
 	},
-	{
-		-- Neovim's built-in gc/gcc, with the comment style of embedded
-		-- languages (JSX, Vue, markdown code blocks) from ts-comments.
-		"folke/ts-comments.nvim",
-		cond = choices.comment == "native",
-		event = "User FileOpened",
-		opts = {},
-		init = function()
-			if choices.comment == "native" then
-				vim.keymap.set("n", "<leader>/", "gcc", { remap = true, desc = "Comment toggle current line" })
-				vim.keymap.set("v", "<leader>/", "gc", { remap = true, desc = "Comment toggle linewise (visual)" })
-			end
-		end,
-	},
-
 	{
 		"windwp/nvim-autopairs",
 		event = "InsertEnter",
