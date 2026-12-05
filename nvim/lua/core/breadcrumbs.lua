@@ -3,7 +3,7 @@ local icons = require("core.icons")
 local M = {}
 
 M.exclude = {
-	"help", "startify", "dashboard", "lazy", "neo-tree", "neogitstatus", "NvimTree", "Trouble", "alpha", "lir",
+	"help", "startify", "dashboard", "lazy", "neo-tree", "neogitstatus", "NvimTree", "Trouble", "alpha",
 	"Outline", "spectre_panel", "toggleterm", "DressingSelect", "Jaq", "harpoon", "dap-repl", "dap-terminal",
 	"dapui_console", "dapui_hover", "lab", "notify", "noice", "neotest-summary", "",
 }

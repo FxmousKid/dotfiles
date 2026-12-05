@@ -37,7 +37,7 @@ Verification), not from memory.
 ## Architecture
 
 ```
-nvim-next/                -- becomes nvim/ at the switch
+nvim/                     -- ~/.config/nvim links here
   init.lua                -- options → keymaps → autocmds → lsp → lazy
   lua/core/               -- options, keymaps, autocmds, lsp, statusline, dashboard,
                           -- breadcrumbs, choices (one switch per "your choice" tab)
@@ -48,9 +48,8 @@ nvim-next/                -- becomes nvim/ at the switch
   lazy-lock.json          -- tracked in git, so versions are pinned
 ```
 
-The plugin manager is lazy.nvim (decided): it keeps on-demand loading and `:Lazy profile`. vim.pack, which ships with 0.12, is still experimental and has no lazy-loading. While building, the
-config runs as `NVIM_APPNAME=nvim-next`, so `lvim` and the current `nvim` keep
-working.
+The plugin manager is lazy.nvim (decided): it keeps on-demand loading and `:Lazy profile`. vim.pack, which ships with 0.12, is still experimental and has no lazy-loading. It was
+built as `NVIM_APPNAME=nvim-next` and became `nvim/` at the switch.
 
 ## Under the hood: required changes (LunarVim's old code can't run on 0.12)
 
@@ -118,8 +117,12 @@ An overview tab sums up startup, latency and lines of code before and after.
 1. Build and verify under `NVIM_APPNAME=nvim-next` with Neovim 0.12.7 from bob
    (installed next to 0.10.4).
 2. You review the comparison page and choose per tab.
-3. Switch: the new config replaces `nvim/init.lua` and `bob use 0.12.7`. What the
-   `lvim` command becomes is to be discussed later. The LunarVim install stays on disk until you delete it.
+3. Switch (done 2026-12-05): the new config replaced `nvim/`, `bob use 0.12.7`,
+   and `hosts/macm1.zsh` puts bob's proxy first on PATH. `lvim` is pinned to
+   Neovim 0.10.4 by a shell function there until its future is decided. The
+   LunarVim install stays on disk until you delete it. Data moved from
+   `~/.local/{share,state}/nvim-next` and `~/.cache/nvim-next`; the old plain
+   nvim's state and cache are in `*/nvim.plain-backup`.
 
 ## Side task: texpresso fork
 
@@ -132,8 +135,9 @@ commits and pushes.
 ## Side task: codesnap.nvim fork
 
 fxmouskid/codesnap.nvim merged upstream v2.1.1 (pushed). The fork's tab-width fix
-was redone in Lua, a compatibility layer keeps `lua/user/codesnap.lua` working,
-and the build command is unchanged. `CodeSnapSaveHighlight` is now
+was redone in Lua and the build command is unchanged. `lua/user/codesnap.lua` is
+written in the v2 schema (the fork's v1 translation layer is gone); tabs still
+render at each buffer's `tabstop`, or at `tab_size` if set. `CodeSnapSaveHighlight` is now
 `CodeSnapHighlightSave`.
 
 ## Decisions
@@ -141,6 +145,7 @@ and the build command is unchanged. `CodeSnapSaveHighlight` is now
 - Plugin manager: lazy.nvim.
 - Comparison page: local file in the repo only.
 - `lvim` command after the switch: to be discussed later.
+- Completion: blink.cmp (nvim-cmp removed), drawn in nvim-cmp's colors.
 - texpresso: update from origin and upstream, keep the shell-escape patch, test
   it, then commit and push to the fork's main without force-pushing.
 - codesnap: merge upstream main, keep the fork's fixes, push.

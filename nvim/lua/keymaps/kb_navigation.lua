@@ -10,8 +10,6 @@ vim.keymap.set("n", "<C-b>", "<C-b>zz",
 vim.keymap.set("n", "<C-f>", "<C-f>zz",
 	vim.tbl_extend("force", common.keymap_opts, { desc = "Page Down" }))
 
-vim.keymap.set({ "n", "v" }, "<C-]>", "<cmd>Cstag<cr>",
-	vim.tbl_extend("force", common.keymap_opts, { desc = "Cscope tag jump" }))
 vim.keymap.set("n", "gd", vim.lsp.buf.definition,
 	vim.tbl_extend("force", common.keymap_opts, { desc = "Go to LSP definition" }))
 vim.keymap.set("n", "gv", "<C-]>",

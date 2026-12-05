@@ -1,4 +1,4 @@
--- Editing tools LunarVim ships: which-key, telescope, nvim-tree, lir,
+-- Editing tools LunarVim ships: which-key, telescope, nvim-tree,
 -- toggleterm, project, gitsigns, comments, autopairs, bigfile.
 local icons = require("core.icons")
 local choices = require("core.choices")
@@ -212,7 +212,8 @@ return {
 						},
 					},
 				},
-				hijack_directories = { enable = false, auto_open = true },
+				-- `nvim <dir>` opens the tree (LunarVim used lir.nvim for this)
+				hijack_directories = { enable = true, auto_open = true },
 				update_focused_file = { enable = true, update_root = { enable = true, ignore_list = {} }, exclude = false },
 				diagnostics = {
 					enable = true,
@@ -266,63 +267,6 @@ return {
 				modified = { enable = false, show_on_dirs = true, show_on_open_dirs = true },
 				help = { sort_by = "key" },
 			})
-		end,
-	},
-
-	{
-		-- Opens when you start Neovim on a directory (`nvim .`), like LunarVim.
-		"tamago324/lir.nvim",
-		event = "User DirOpened",
-		dependencies = { "nvim-lua/plenary.nvim" },
-		config = function()
-			local actions = require("lir.actions")
-			local clipboard = require("lir.clipboard.actions")
-			require("lir").setup({
-				show_hidden_files = false,
-				ignore = {},
-				devicons = { enable = true, highlight_dirname = true },
-				mappings = {
-					["l"] = actions.edit,
-					["<CR>"] = actions.edit,
-					["<C-s>"] = actions.split,
-					["v"] = actions.vsplit,
-					["<C-t>"] = actions.tabedit,
-					["h"] = actions.up,
-					["q"] = actions.quit,
-					["A"] = actions.mkdir,
-					["a"] = actions.newfile,
-					["r"] = actions.rename,
-					["@"] = actions.cd,
-					["Y"] = actions.yank_path,
-					["i"] = actions.toggle_show_hidden,
-					["d"] = actions.delete,
-					["J"] = function()
-						require("lir.mark.actions").toggle_mark()
-						vim.cmd("normal! j")
-					end,
-					["c"] = clipboard.copy,
-					["x"] = clipboard.cut,
-					["p"] = clipboard.paste,
-				},
-				float = {
-					winblend = 0,
-					curdir_window = { enable = false, highlight_dirname = true },
-					win_opts = function()
-						return { border = "rounded", width = math.floor(vim.o.columns * 0.7), height = math.floor(vim.o.lines * 0.7) }
-					end,
-				},
-				hide_cursor = false,
-				on_init = function()
-					vim.api.nvim_buf_set_keymap(0, "x", "J", ':<C-u>lua require"lir.mark.actions".toggle_mark("v")<CR>', { noremap = true, silent = true })
-				end,
-			})
-			local ok, devicons = pcall(require, "nvim-web-devicons")
-			if ok then
-				local hl = vim.api.nvim_get_hl(0, { name = "NvimTreeFolderIcon", link = false }).fg
-				devicons.set_icon({
-					lir_folder_icon = { icon = "", color = hl and string.format("#%06x", hl) or "#42A5F5", name = "LirFolderNode" },
-				})
-			end
 		end,
 	},
 
@@ -470,11 +414,6 @@ return {
 					highlight_grey = "Comment",
 				},
 			})
-			-- nvim-cmp only: add "(" after confirming a function (blink does it itself).
-			local ok, cmp = pcall(require, "cmp")
-			if ok then
-				cmp.event:on("confirm_done", require("nvim-autopairs.completion.cmp").on_confirm_done())
-			end
 		end,
 	},
 

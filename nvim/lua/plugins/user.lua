@@ -21,9 +21,7 @@ return {
 		ft = { "c", "cpp", "objc", "objcpp", "cuda" },
 		config = function() require("user.clangd_extensions") end,
 	},
-	{ "Djancyp/better-comments.nvim" },
 	{ "mg979/vim-visual-multi" },
-	{ "j-hui/fidget.nvim" }, -- Better Notifications
 	{
 		"windwp/nvim-ts-autotag",
 		ft = { "html", "xml", "javascript", "javascriptreact", "typescript", "typescriptreact",
@@ -40,24 +38,6 @@ return {
 
 
 	{
-		"ludovicchabant/vim-gutentags",
-		-- Its cscope_maps module needs :Cscope to exist, so it loads with
-		-- cscope_maps, only where tags are built (fd -e c -e h -e py below).
-		ft = { "c", "cpp", "python" },
-		dependencies = { "dhananjaylatkar/cscope_maps.nvim" },
-		init = function()
-			vim.g.gutentags_modules = {"cscope_maps"} -- This is required. Other config is optional
-			vim.g.gutentags_cscope_build_inverted_index_maps = 1
-			vim.g.gutentags_cache_dir = (vim.env.XDG_CACHE_HOME or (vim.fn.expand("~/.cache"))) .. "/gutentags"
-			-- ⚠️ WARNING: This limits tags to .c and .h files only, add more extensions (e.g., `-e py`) or remove to avoid skipping other files.
-			vim.g.gutentags_file_list_command = "fd -e c -e h -e py"
-
-			-- vim.g.gutentags_trace = 1
-		end,
-	},
-
-
-	{
 		"nosduco/remote-sshfs.nvim",
 		-- Parsing the ssh configs took ~27 ms of every startup.
 		cmd = { "RemoteSSHFSConnect", "RemoteSSHFSDisconnect", "RemoteSSHFSEdit",
@@ -67,19 +47,6 @@ return {
 			"nvim-lua/plenary.nvim"
 		},
 		config = function() require("user.remote-sshfs") end,
-	},
-
-	{
-		"dhananjaylatkar/cscope_maps.nvim",
-		ft = { "c", "cpp", "python" },
-		cmd = { "Cs", "Cscope", "CsPrompt", "CsStackView", "Cstag" },
-		config = function() require("user.cscope_maps") end,
-		dependencies = {
-			"nvim-telescope/telescope.nvim",
-			-- "ibhagwan/fzf-lua", -- optional [for picker="fzf-lua"]
-			-- "echasnovski/mini.pick", -- optional [for picker="mini-pick"]
-			-- "folke/snacks.nvim", -- optional [for picker="snacks"]
-		},
 	},
 
 	{
@@ -133,9 +100,6 @@ return {
 	},
 
 
-	{ "MunifTanjim/nui.nvim", lazy = true }, -- loaded by noice
-
-
 	{
 		"Diogo-ss/42-header.nvim",
 		lazy = false,
@@ -177,29 +141,6 @@ return {
 		dependencies = {
 			"MunifTanjim/nui.nvim",
 		},
-	},
-
-	{
-		"amrbashir/nvim-docs-view",
-		lazy = true,
-		cmd = "DocsViewToggle",
-		opts = {
-			position = "top",
-			height = 6,
-		},
-	},
-
-	-- install without yarn or npm
-	{
-		"wallpants/github-preview.nvim",
-		cmd = { "GithubPreviewToggle" },
-		opts = {
-			-- config goes here
-		},
-		config = function(_, opts)
-			local gpreview = require("github-preview")
-			gpreview.setup(opts)
-		end,
 	},
 
 	{

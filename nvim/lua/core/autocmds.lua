@@ -36,18 +36,10 @@ au("FileType", {
 		vim.opt_local.winhighlight = "StatusLine:Normal,StatusLineNC:Normal"
 	end,
 })
-au("FileType", {
-	group = ft,
-	pattern = "lir",
-	callback = function()
-		vim.opt_local.number = false
-		vim.opt_local.relativenumber = false
-	end,
-})
 
 au("FileType", {
 	group = group("_buffer_mappings"),
-	pattern = { "qf", "help", "man", "floaterm", "lspinfo", "lir", "lsp-installer", "null-ls-info", "tsplayground", "DressingSelect", "Jaq" },
+	pattern = { "qf", "help", "man", "floaterm", "lspinfo", "lsp-installer", "null-ls-info", "tsplayground", "DressingSelect", "Jaq" },
 	callback = function()
 		vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = true })
 		vim.opt_local.buflisted = false

@@ -100,7 +100,9 @@ local config = {
 }
 
 config["on_attach"] = function(client, bufnr)
-  local _, _ = pcall(vim.lsp.codelens.refresh)
+  -- 0.12: enable() keeps code lenses refreshed (replaces the deprecated
+  -- codelens.refresh() here and on BufWritePost)
+  vim.lsp.codelens.enable(true, { bufnr = bufnr })
   -- DAP is optional. Calling these helpers without Mason's Java debug adapter
   -- emits a startup error even though jdtls itself is healthy.
   if #debug_bundles > 0 then
@@ -111,12 +113,5 @@ config["on_attach"] = function(client, bufnr)
     end
   end
 end
-
-vim.api.nvim_create_autocmd({ "BufWritePost" }, {
-  pattern = { "*.java" },
-  callback = function()
-    local _, _ = pcall(vim.lsp.codelens.refresh)
-  end,
-})
 
 require("jdtls").start_or_attach(config)

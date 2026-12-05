@@ -33,10 +33,6 @@ function M.capabilities()
 	if ok_blink then
 		return blink.get_lsp_capabilities(caps)
 	end
-	local ok_cmp, cmp_lsp = pcall(require, "cmp_nvim_lsp")
-	if ok_cmp then
-		return cmp_lsp.default_capabilities()
-	end
 	return caps
 end
 
