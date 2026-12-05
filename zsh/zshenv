@@ -19,6 +19,9 @@ export HISTFILE="$ZDOTDIR/.zsh_history"   # same path supercharge sets
 
 # --- Custom roots ------------------------------------------------------------
 export RELEASES="$HOME/Releases"          # prebuilt binaries / version managers
+# bob (Neovim versions) reads the repo config, which installs under $RELEASES;
+# without this, macOS bob would use ~/Library/Application Support/bob instead.
+export BOB_CONFIG="$XDG_CONFIG_HOME/bob/config.json"
 
 # --- Toolchains --------------------------------------------------------------
 # Go
@@ -46,6 +49,7 @@ zsh_prepend_paths() {
     "$HOME/.config/bin" \
     "$HOME/.local/share/zap" \
     "$HOME/.yazi/target/release" \
+    "$RELEASES/nvim-bin" \
     "$GOBIN" \
     "$PNPM_HOME"; do
     [[ -n "$dir" && -d "$dir" ]] && path=("$dir" $path)
@@ -61,13 +65,13 @@ zsh_prepend_paths() {
 zsh_prepend_paths
 
 # --- Default editor ----------------------------------------------------------
-# Called once here for a sane fallback (covers non-interactive shells), and
-# again at the end of ~/.zshrc — after hosts/<name>.zsh has added any
-# machine-pinned nvim, which isn't on PATH yet at this point.
+# A bare command name, not a path: git, yazi and lazygit run "$EDITOR file"
+# through a shell, so a path with spaces would break them. Called again at the
+# end of ~/.zshrc in case hosts/<name>.zsh changed PATH.
 set_editor() {
-  if   command -v nvim &>/dev/null; then export EDITOR="$(command -v nvim)"
-  elif command -v lvim &>/dev/null; then export EDITOR="$(command -v lvim)"
+  if   command -v nvim &>/dev/null; then export EDITOR=nvim
   elif command -v vim  &>/dev/null; then export EDITOR=vim
+  else export EDITOR=vi
   fi
   export VISUAL="$EDITOR"
 }

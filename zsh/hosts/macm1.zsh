@@ -5,10 +5,8 @@
 # =============================================================================
 
 # --- device-specific PATHs (version-pinned; typeset -U keeps PATH deduped) ---
-# Neovim from bob (`bob use <version>` switches it; bob's macOS folders live
-# under Application Support)
-[[ -d "$HOME/Library/Application Support/bob/nvim-bin" ]] && path=("$HOME/Library/Application Support/bob/nvim-bin" $path)
-# LunarVim keeps the Neovim it was built on (0.10.4) until `lvim`'s future is decided
+# Neovim itself comes from bob ($RELEASES/nvim-bin, added in zshenv).
+# LunarVim (`lvim`) runs on the Neovim it was built for, 0.10.4.
 [[ -d "$RELEASES/nvim-macos-arm64-10.4/bin" ]] && lvim() { PATH="$RELEASES/nvim-macos-arm64-10.4/bin:$PATH" command lvim "$@"; }
 [[ -d "$HOME/.antigravity/antigravity/bin" ]]  && path=("$HOME/.antigravity/antigravity/bin" $path)
 

@@ -155,8 +155,8 @@ alias agf='ag -l -g "" | fzf'        # fuzzy file finder (no longer shadows fzf)
 # --- Aliases: edit configs ---------------------------------------------------
 alias szh="cd \$ZDOTDIR && source \$ZDOTDIR/.zshrc"       # reload (lands in \$ZDOTDIR; cd - to go back)
 alias ezh="cd \$ZDOTDIR && \$EDITOR \$ZDOTDIR/.zshrc"     # edit   (lands in \$ZDOTDIR; cd - to go back)
-alias elc="\$EDITOR \$HOME/.config/lvim/config.lua"
-alias elp="\$EDITOR \$HOME/.config/lvim/lua/plugins.lua"
+alias elc="\$EDITOR \$HOME/.config/nvim/init.lua"
+alias elp="\$EDITOR \$HOME/.config/nvim/lua/plugins/user.lua"
 
 # --- Aliases: git ------------------------------------------------------------
 alias gst="git status -b"
@@ -179,7 +179,7 @@ alias gcl="git clone --recurse-submodules"
 alias ccw="cc -Wall -Wextra -Werror"
 alias norm="norminette -R CheckForbiddenSourceHeader"
 alias cmk="make fclean && compiledb make"   # regenerate compile_commands.json
-alias lzg="EDITOR=nvim lazygit"
+alias lzg="lazygit"
 alias lzd='docker run --rm -it -v /var/run/docker.sock:/var/run/docker.sock -v "$HOME/.config/jesseduffield/lazydocker:/.config/jesseduffield/lazydocker" lazyteam/lazydocker'
 alias wpscan="docker run -it --rm wpscanteam/wpscan"
 alias fixchr="rm -rf ~/.config/chromium/Singleton*"   # 42 chromium lock fix
@@ -395,6 +395,11 @@ export SDKMAN_DIR="${SDKMAN_DIR:-$HOME/.sdkman}"
 # opam (OCaml)
 [[ -r "$HOME/.opam/opam-init/init.zsh" ]] && source "$HOME/.opam/opam-init/init.zsh" >/dev/null 2>&1
 
+# --- LunarVim (legacy) ---------------------------------------------------------
+# `lvim` runs on the Neovim it was built for (0.10.4, installed by bob next to
+# the main one by install/install-lvim.sh); a host file may point it elsewhere.
+[[ -x "$RELEASES/v0.10.4/bin/nvim" ]] && lvim() { PATH="$RELEASES/v0.10.4/bin:$PATH" command lvim "$@"; }
+
 # --- Per-machine config ------------------------------------------------------
 # Loaded last so it can override anything above. device_name() comes from
 # ~/.zshenv; guard in case zshenv didn't load, so we never error here.
@@ -405,6 +410,5 @@ if (( $+functions[device_name] )); then
 fi
 
 # --- Final editor pick -------------------------------------------------------
-# Re-run now that hosts/<name>.zsh has added any machine-pinned nvim to PATH,
-# so $EDITOR resolves to nvim instead of the zshenv vim fallback.
+# Re-run now that hosts/<name>.zsh may have changed PATH.
 (( $+functions[set_editor] )) && set_editor

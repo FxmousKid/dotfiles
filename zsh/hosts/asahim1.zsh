@@ -5,11 +5,12 @@
 #  NOT ACTIVE YET. To enable on that machine:
 #    1. run `get_device_id` there and copy the hash
 #    2. add it to device_name() in ../zshenv:   <hash>) printf asahim1 ;;
-#  Then adjust the nvim version/arch below to match what's installed.
+#    3. run `bob use 0.12.7` (Neovim lands in $RELEASES/nvim-bin, see zshenv)
 # =============================================================================
 
 # --- device-specific PATHs (typeset -U keeps PATH deduped) -------------------
-[[ -d "$RELEASES/nvim/nvim-linux-arm64-10.4/bin" ]] && path=("$RELEASES/nvim/nvim-linux-arm64-10.4/bin" $path)
+# LunarVim (`lvim`) runs on the Neovim it was built for, 0.10.4.
+[[ -d "$RELEASES/nvim/nvim-linux-arm64-10.4/bin" ]] && lvim() { PATH="$RELEASES/nvim/nvim-linux-arm64-10.4/bin:$PATH" command lvim "$@"; }
 [[ -d "$RELEASES/opam" ]]                           && path=("$RELEASES/opam" $path)
 
 # --- personal (uncomment / copy from hosts/macm1.zsh if you want them here) --

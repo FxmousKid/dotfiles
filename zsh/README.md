@@ -37,6 +37,19 @@ macOS has a catch: it runs `path_helper` after `zshenv` and wipes custom PATH
 entries. So `zprofile` rebuilds PATH again afterwards — that's why your dirs
 survive.
 
+Neovim's directory from bob (`$RELEASES/nvim-bin`) is on that list, so `nvim`
+is found in every shell, scripts included. `zshenv` also exports `BOB_CONFIG`
+so bob reads `~/.config/bob` on macOS too.
+
+## Editor
+
+`set_editor` in `zshenv` sets `EDITOR` and `VISUAL` to `nvim`, falling back
+to `vim`, then `vi`. It sets the command name, not a full path, because git,
+Lazygit and Yazi run `$EDITOR file` through a shell, which breaks on a path
+with spaces. `zshrc` runs it again at the end, after `hosts/<name>.zsh`.
+`lvim` (legacy LunarVim) is a function in `zshrc` that puts Neovim 0.10.4
+first on PATH.
+
 ## Per-machine config (`hosts/`)
 
 Anything that's only true on one machine — version-locked paths, personal
