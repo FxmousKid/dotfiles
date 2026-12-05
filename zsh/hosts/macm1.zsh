@@ -5,7 +5,11 @@
 # =============================================================================
 
 # --- device-specific PATHs (version-pinned; typeset -U keeps PATH deduped) ---
-[[ -d "$RELEASES/nvim-macos-arm64-10.4/bin" ]] && path=("$RELEASES/nvim-macos-arm64-10.4/bin" $path)
+# Neovim from bob (`bob use <version>` switches it; bob's macOS folders live
+# under Application Support)
+[[ -d "$HOME/Library/Application Support/bob/nvim-bin" ]] && path=("$HOME/Library/Application Support/bob/nvim-bin" $path)
+# LunarVim keeps the Neovim it was built on (0.10.4) until `lvim`'s future is decided
+[[ -d "$RELEASES/nvim-macos-arm64-10.4/bin" ]] && lvim() { PATH="$RELEASES/nvim-macos-arm64-10.4/bin:$PATH" command lvim "$@"; }
 [[ -d "$HOME/.antigravity/antigravity/bin" ]]  && path=("$HOME/.antigravity/antigravity/bin" $path)
 
 # --- ESP-IDF (ESP32 devkit) — bump the version to match what's installed -----

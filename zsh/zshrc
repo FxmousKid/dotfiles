@@ -179,7 +179,7 @@ alias gcl="git clone --recurse-submodules"
 alias ccw="cc -Wall -Wextra -Werror"
 alias norm="norminette -R CheckForbiddenSourceHeader"
 alias cmk="make fclean && compiledb make"   # regenerate compile_commands.json
-alias lzg="EDITOR=lvim lazygit"
+alias lzg="EDITOR=nvim lazygit"
 alias lzd='docker run --rm -it -v /var/run/docker.sock:/var/run/docker.sock -v "$HOME/.config/jesseduffield/lazydocker:/.config/jesseduffield/lazydocker" lazyteam/lazydocker'
 alias wpscan="docker run -it --rm wpscanteam/wpscan"
 alias fixchr="rm -rf ~/.config/chromium/Singleton*"   # 42 chromium lock fix
@@ -406,5 +406,5 @@ fi
 
 # --- Final editor pick -------------------------------------------------------
 # Re-run now that hosts/<name>.zsh has added any machine-pinned nvim to PATH,
-# so $EDITOR resolves to nvim/lvim instead of the zshenv vim fallback.
+# so $EDITOR resolves to nvim instead of the zshenv vim fallback.
 (( $+functions[set_editor] )) && set_editor
