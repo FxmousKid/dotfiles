@@ -6,7 +6,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 LVIM_BIN="${LVIM_BIN:-$HOME/.local/bin/lvim}"
 SMOKE_LUA="$SCRIPT_DIR/lvim-lsp-smoke.lua"
-export PATH="$HOME/.local/bin:$HOME/Releases/nvim-bin:$PATH"
+# LunarVim runs on its own Neovim 0.10.4 (see install-lvim.sh), ahead of the main one.
+export PATH="$HOME/Releases/v0.10.4/bin:$HOME/.local/bin:$HOME/Releases/nvim-bin:$PATH"
 export TERM="${TERM:-xterm-256color}"
 
 # Mason's npm-backed servers use /usr/bin/env node.  nvm normally adds Node

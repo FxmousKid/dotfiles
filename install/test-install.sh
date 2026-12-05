@@ -48,14 +48,14 @@ for command_name in "${commands[@]}"; do
 done
 
 nvim_version="$(nvim --version | head -1)"
-[[ "$nvim_version" == 'NVIM v0.10.4' ]] || {
+[[ "$nvim_version" == 'NVIM v0.12.7' ]] || {
   printf 'Unexpected Neovim version: %s\n' "$nvim_version" >&2
   exit 1
 }
 printf 'Version verified: %s\n' "$nvim_version"
 
 nvim --headless -c 'quitall' >/dev/null
-lvim --headless -c 'quitall' >/dev/null
+PATH="$HOME/Releases/v0.10.4/bin:$PATH" lvim --headless -c 'quitall' >/dev/null
 zsh -lic 'command -v nvim lvim atuin zellij yazi lazygit >/dev/null'
 zellij setup --check >/dev/null
 

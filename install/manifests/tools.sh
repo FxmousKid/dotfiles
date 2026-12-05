@@ -20,7 +20,7 @@
 # - Leave apt empty when its package exposes a different command name. Debian's
 #   fd-find provides `fdfind`, for example, so fd deliberately uses eget there.
 
-NVIM_DEFAULT='v0.10.4'
+NVIM_DEFAULT='v0.12.7'
 DEFAULT_OFF=' glow '
 # SDKMAN owns JDK installations on every platform. Keep the distribution and
 # exact Java 21 patch level here so changing it remains a one-line edit.

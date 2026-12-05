@@ -2,15 +2,13 @@
 # =============================================================================
 #  install/install-lvim.sh — install LunarVim, providing Neovim first.
 #
-#  LunarVim's installer requires Neovim to already exist; the old inline
-#  function in install-tools.sh just curl'd the installer, so on a machine
-#  without nvim it fell over. This script makes nvim-via-bob a first-class
-#  step:
+#  LunarVim is kept as a legacy editor (`lvim`); the main one is `nvim` (../nvim,
+#  Neovim 0.12). LunarVim's installer requires a Neovim it can run on:
 #
-#    1. nvim already on PATH        -> skip straight to the LunarVim installer
+#    1. Neovim 0.10.4 already in bob's downloads -> skip to step 4
 #    2. otherwise ensure bob        -> brew, or eget (GitHub release, no root)
-#    3. bob install/use Neovim 0.10.4 -> then put bob's proxy dir on PATH
-#    4. run the LunarVim installer  -> its own prompts handle the rest
+#    3. bob install Neovim 0.10.4   -> installed, NOT made bob's active version
+#    4. run the LunarVim installer  -> with 0.10.4 first on PATH
 #
 #  -n dry-runs (prints the plan, changes nothing), -h shows help.
 # =============================================================================
@@ -22,8 +20,8 @@ SCRIPT_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 # LunarVim 1.4 officially targets Neovim 0.9, but 0.9 has no upstream
 # linux-arm64 build (bob fetches a non-runnable x86_64 one on arm boxes).
 # 0.10.4 is the first arm64 release and passes the installer's ">= 0.9" check —
-# expect deprecation warnings, LunarVim upstream is discontinued. Keep this in
-# lockstep with install-tools.sh's NVIM_DEFAULT.
+# expect deprecation warnings, LunarVim upstream is discontinued. Independent
+# of install-tools.sh's NVIM_DEFAULT (the main nvim's version).
 LV_BRANCH='release-1.4/neovim-0.9'
 NVIM_VERSION='0.10.4'
 
@@ -32,6 +30,11 @@ LOCAL_BIN="$HOME/.local/bin"
 # this the script can't see tools installed moments ago (a fresh Ubuntu VM
 # re-downloaded bob that install-tools.sh had just eget-installed).
 PATH="$LOCAL_BIN:$PATH"; export PATH
+# bob looks for its config in ~/Library/Application Support on macOS; use the
+# repo's linked one everywhere (zshenv exports the same).
+if [ -z "${BOB_CONFIG:-}" ] && [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/bob/config.json" ]; then
+  BOB_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/bob/config.json"; export BOB_CONFIG
+fi
 # nvm does not expose Node in non-interactive shells. Mason uses npm for
 # pyright and bash-language-server, so activate an earlier nvm install here.
 NVM_NODE_BIN="$(find "$HOME/.nvm/versions/node" -mindepth 2 -maxdepth 2 -type d -name bin 2>/dev/null \
@@ -97,25 +100,22 @@ bob_asset_filter() {
   esac
 }
 
-# --- bob's nvim proxy dir ------------------------------------------------------
-# bob does NOT put nvim on PATH by itself: it drops a proxy binary in its
-# installation_location. Read that from bob's config if present (this repo's
-# linked config sets "installation_location": "$HOME/Releases/nvim-bin"; the
-# value may contain a literal $HOME to expand), falling back to bob's default.
-bob_nvim_dir() {
-  cfg="${XDG_CONFIG_HOME:-$HOME/.config}/bob/config.json"
+# --- bob's downloads dir: each version lives in <dir>/v<version>/ --------------
+bob_downloads_dir() {
+  cfg="${BOB_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/bob/config.json}"
   dir=""
   if [ -f "$cfg" ]; then
-    # dumb grep/sed on purpose — no jq dependency
-    dir="$(grep -o '"installation_location"[^,}]*' "$cfg" 2>/dev/null \
+    dir="$(grep -o '"downloads_location"[^,}]*' "$cfg" 2>/dev/null \
            | sed 's/.*:[[:space:]]*"\([^"]*\)".*/\1/')" || dir=""
   fi
-  [ -n "$dir" ] || dir="${XDG_DATA_HOME:-$HOME/.local/share}/bob/nvim-bin"
-  # expand a literal $HOME (bob stores it unexpanded)
-  case "$dir" in
-    '$HOME'*) dir="$HOME${dir#\$HOME}" ;;
-  esac
-  printf '%s' "$dir"
+  if [ -z "$dir" ]; then
+    case "$(uname -s)" in
+      Darwin) dir="$HOME/Library/Application Support/bob" ;;
+      *)      dir="${XDG_DATA_HOME:-$HOME/.local/share}/bob" ;;
+    esac
+  fi
+  case "$dir" in '$HOME'*) dir="$HOME${dir#\$HOME}" ;; esac
+  printf '%s' "${dir%/}"
 }
 
 # --- bob's custom dirs ---------------------------------------------------------
@@ -126,7 +126,7 @@ bob_nvim_dir() {
 ensure_bob_dirs() {
   cfg="${XDG_CONFIG_HOME:-$HOME/.config}/bob/config.json"
   [ -f "$cfg" ] || return 0
-  # dumb grep/sed on purpose — no jq dependency (same as bob_nvim_dir)
+  # dumb grep/sed on purpose — no jq dependency (same as bob_downloads_dir)
   locs="$(grep -o '"[a-z_]*_location"[^,}]*' "$cfg" 2>/dev/null \
           | sed 's/.*:[[:space:]]*"\([^"]*\)".*/\1/')" || locs=""
   [ -n "$locs" ] || return 0
@@ -171,18 +171,16 @@ $dir
   return 0
 }
 
-# --- step 1-3: make sure nvim exists at the pinned version --------------------
-# Presence isn't enough: bob keeps ONE global active version and LunarVim 1.4
-# requires Neovim >=0.9. Accept an existing nvim only if it is the selected
-# 0.10 series, otherwise pin via bob (which flips bob's one global proxy).
+# --- step 1-3: Neovim 0.10.4, for LunarVim only --------------------------------
+# The main nvim config needs Neovim 0.12, which LunarVim 1.4 can't run on. So
+# bob *installs* 0.10.4 here without making it bob's active version, and
+# LunarVim runs with that copy first on PATH (zshrc's `lvim` function does
+# the same in every shell).
 NVIM_SERIES="v${NVIM_VERSION%.*}."   # -> "v0.10."
-if have nvim && nvim --version 2>/dev/null | head -n 1 | grep -qF "NVIM $NVIM_SERIES"; then
-  say "  ${DIM}[ok]${RST}     nvim ${NVIM_SERIES}x already on PATH ($(command -v nvim))"
+LVIM_NVIM_DIR="$(bob_downloads_dir)/v$NVIM_VERSION/bin"
+if "$LVIM_NVIM_DIR/nvim" --version 2>/dev/null | head -n 1 | grep -qF "NVIM $NVIM_SERIES"; then
+  say "  ${DIM}[ok]${RST}     Neovim $NVIM_VERSION already installed ($LVIM_NVIM_DIR)"
 else
-  if have nvim; then
-    say "  ${YLW}nvim on PATH is \"$(nvim --version 2>/dev/null | head -n 1)\" but this setup pins ${NVIM_SERIES}x —${RST}"
-    say "  ${YLW}pinning via bob. bob's proxy has ONE global active version; switch back later with: bob use stable${RST}"
-  fi
   # -- bob --
   if have bob; then
     BOB=bob
@@ -204,39 +202,23 @@ else
     if have bob; then BOB=bob; else BOB="$LOCAL_BIN/bob"; fi
   fi
 
-  # -- neovim via bob --
+  # -- neovim via bob (install only: the active version stays the main one) --
   ensure_bob_dirs
-  say "  ${GRN}[bob]${RST}    neovim $NVIM_VERSION (install + use)"
+  say "  ${GRN}[bob]${RST}    neovim $NVIM_VERSION (install, not use)"
   if [ "$DRY" -eq 0 ]; then
-    # guarded: bob's exit codes lie anyway — the presence check below decides
-    if "$BOB" install "$NVIM_VERSION" && "$BOB" use "$NVIM_VERSION"; then
-      :
-    else
-      say "  ${YLW}(bob reported a problem — checked below)${RST}"
-    fi
+    # guarded: bob's exit codes lie anyway — the check below decides
+    "$BOB" install "$NVIM_VERSION" || say "  ${YLW}(bob reported a problem — checked below)${RST}"
   fi
-
-  # -- put bob's proxy dir on PATH for this process, then verify --
-  NVIM_DIR="$(bob_nvim_dir)"
-  say "  ${DIM}[path]${RST}   prepending $NVIM_DIR"
-  PATH="$NVIM_DIR:$PATH"
-  # persist visibility beyond this process: bob's dir is on no PATH on a fresh
-  # machine (only hosts/<name>.zsh adds it) — link the proxy into ~/.local/bin
-  # so future shells and the lvim launcher find nvim. Gate on the binary
-  # actually EXECUTING (-x passes for a wrong-arch binary that can't run).
-  if [ "$DRY" -eq 0 ] && "$NVIM_DIR/nvim" --version >/dev/null 2>&1; then
-    mkdir -p "$LOCAL_BIN"; ln -sf "$NVIM_DIR/nvim" "$LOCAL_BIN/nvim"
-    say "  ${DIM}[link]${RST}   $LOCAL_BIN/nvim -> $NVIM_DIR/nvim"
-  fi
-  # verify by RUNNING it and checking the series — presence isn't runnability:
-  # upstream Neovim ships no linux-arm64 build before 0.10.4, so on an arm64
-  # box bob "successfully" installs the x86_64 0.9.5 tarball, which the kernel
-  # refuses to exec ("ELF: not found" when sh falls back to parsing it).
-  if [ "$DRY" -eq 0 ] && ! nvim --version 2>/dev/null | head -n 1 | grep -qF "NVIM $NVIM_SERIES"; then
-    say "  ${RED}no runnable Neovim ${NVIM_SERIES}x after bob install.${RST}"
-    say "  ${RED}Check \`bob list\`, the active version, and the architecture of $NVIM_DIR/nvim.${RST}"
-    exit 1
-  fi
+fi
+say "  ${DIM}[path]${RST}   LunarVim runs with $LVIM_NVIM_DIR first on PATH"
+PATH="$LVIM_NVIM_DIR:$PATH"; export PATH
+# verify by RUNNING it and checking the series — presence isn't runnability:
+# upstream Neovim ships no linux-arm64 build before 0.10.4, so on an arm64
+# box bob can "successfully" install an x86_64 tarball the kernel won't run.
+if [ "$DRY" -eq 0 ] && ! nvim --version 2>/dev/null | head -n 1 | grep -qF "NVIM $NVIM_SERIES"; then
+  say "  ${RED}no runnable Neovim ${NVIM_SERIES}x at $LVIM_NVIM_DIR after bob install.${RST}"
+  say "  ${RED}Check \`bob list\` and the architecture of $LVIM_NVIM_DIR/nvim.${RST}"
+  exit 1
 fi
 
 # --- step 4: LunarVim installer ------------------------------------------------

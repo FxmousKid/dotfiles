@@ -110,8 +110,9 @@ fall through to eget. For odd installers, write a function in
 `custom_fn` (see `install_neovim`, `install_zap` — zap refuses to run without
 zsh, since its installer pipes into `zsh -s`). `install_lvim` is a thin wrapper
 around `install/install-lvim.sh`: LunarVim's installer assumes Neovim is
-already there, so the script installs it first via bob (pinned v0.10.4, same
-as the `nvim` row — it passes LunarVim's ≥0.9 check), then runs the installer. `nvm` and
+already there, so the script first has bob install v0.10.4 (it passes
+LunarVim's ≥0.9 check) *without* making it bob's active version, then runs the
+installer with that copy first on PATH. `nvm` and
 `node` are custom too: nvm's official script runs with `PROFILE=/dev/null` —
 the zshrc is a repo symlink, so it sources nvm itself instead of letting the
 installer append lines. Its misleading "Profile not found" help block is
@@ -168,11 +169,14 @@ alternate manifest with `INSTALL_TOOLS_MANIFEST=/path/to/tools.sh`.
 - eget runs with `.deb`/`.rpm`/`.AppImage` assets excluded and deterministic
   per-tool asset filters. On Linux, a download is capped at two minutes and
   retried once so a CDN connection cannot block the install forever.
-- Installing `nvim` via bob also links the proxy into `~/.local/bin/nvim`
-  (bob's own dir is only on PATH via `hosts/<name>.zsh`). The `nvim` and
-  `lvim` rows both pin v0.10.4, so they agree on bob's single global version;
-  switch anytime with `bob install <v> && bob use <v>`.
-- The v0.10.4 pin is deliberate: it's the first release with upstream
+- Two Neovims, both from bob. The `nvim` row installs and *uses* v0.12.7 (the
+  manifest's `NVIM_DEFAULT`), which the main config in `nvim/` needs; bob's
+  proxy is linked into `~/.local/bin/nvim`, and `zsh/zshenv` puts
+  `$RELEASES/nvim-bin` on PATH. The `lvim` row only *installs* v0.10.4 in
+  `$RELEASES/v0.10.4`, and zshrc's `lvim` function puts it first on PATH.
+  `zsh/zshenv` exports `BOB_CONFIG`, because bob on macOS otherwise ignores
+  `~/.config/bob`. Switch the main one with `bob use <v>`.
+- LunarVim's v0.10.4 is deliberate: it's the first release with upstream
   linux-arm64 binaries (older versions make bob fetch a non-runnable x86_64
   tarball on arm boxes — the scripts catch that by *executing* the result),
   and the last comfortably close to LunarVim 1.4's Neovim-0.9 target.

@@ -38,8 +38,8 @@ REGISTRY="
 zsh|on|all|shell config (.zshenv .zshrc .zprofile p10k)
 alacritty|on|all|terminal emulator
 zellij|on|all|terminal multiplexer
-lvim|on|all|LunarVim
-nvim|on|all|Neovim (standalone)
+nvim|on|all|Neovim (main editor)
+lvim|on|all|LunarVim (legacy, runs on Neovim 0.10.4)
 bob|on|all|nvim version manager
 atuin|on|all|shell history
 fastfetch|on|all|system fetch
