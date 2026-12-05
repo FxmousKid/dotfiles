@@ -7,3 +7,4 @@ Untitled
 # produced it, so a committed one aborts in dyld on an older machine.
 maximize-windowed.bin
 maximize-windowed.stamp
+.DS_Store
