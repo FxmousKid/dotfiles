@@ -1,6 +1,6 @@
 [keyboard]
 bindings = [
-	# Alt + J/K : drag lines in lunarvim (default keybinds)
+	# Alt + J/K : drag lines in nvim (LunarVim keybinds)
 	{ key = "J", mods = "Alt", chars = "\u001bj" },
 	{ key = "K", mods = "Alt", chars = "\u001bk" },
 

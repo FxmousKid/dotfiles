@@ -4,7 +4,7 @@ Lazygit config.
 
 ## Files
 
-- `config.yml` — sets the editor to `lvim` and themes the UI.
+- `config.yml` — sets the editor to `nvim` and themes the UI.
 
 ## Notes
 

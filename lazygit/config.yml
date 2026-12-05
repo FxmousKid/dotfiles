@@ -1,5 +1,5 @@
 os:
-  editPreset: 'lvim'
+  editPreset: 'nvim'
 
 gui:
   nerdFontsVersion: "3"

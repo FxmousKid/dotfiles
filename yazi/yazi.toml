@@ -1,2 +1,9 @@
 [mgr]
 ratio = [2, 2, 4]
+
+# Edit text files in Neovim (the default opener is the same, with vi as its
+# fallback when $EDITOR is unset, e.g. when Yazi starts outside a shell).
+[opener]
+edit = [
+	{ run = '${EDITOR:-nvim} "$@"', desc = "$EDITOR", block = true, for = "unix" },
+]
