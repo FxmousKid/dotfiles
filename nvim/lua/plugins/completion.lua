@@ -45,6 +45,7 @@ return {
 		end,
 		opts = {
 			snippets = { preset = "luasnip" },
+			fuzzy = { implementation = "prefer_rust" }, -- Lua matcher where no prebuilt binary exists
 			keymap = {
 				preset = "none",
 				["<C-k>"] = { "select_prev", "fallback" },

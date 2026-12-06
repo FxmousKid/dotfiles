@@ -3,7 +3,7 @@ return {
 	{
 		"fxmouskid/codesnap.nvim",
 		-- GCC 15 rejects the bundled Oniguruma's C signatures.
-		build = "CC=clang make build_generator",
+		build = vim.fn.executable("cargo") == 1 and vim.fn.executable("clang") == 1 and "CC=clang make build_generator" or nil,
 		cmd = { "CodeSnap", "CodeSnapSave", "CodeSnapASCII", "CodeSnapHighlight", "CodeSnapHighlightSave" },
 		config = function() require("user.codesnap") end,
 	},

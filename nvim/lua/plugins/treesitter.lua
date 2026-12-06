@@ -10,12 +10,14 @@ return {
 		build = ":TSUpdate",
 		config = function()
 			local ts = require("nvim-treesitter")
+			-- Parsers compile with the tree-sitter CLI; an install cut short by quitting leaves a stale lock.
+			local can_install = vim.fn.executable("tree-sitter") == 1 and #vim.api.nvim_list_uis() > 0
 			local installed = {}
 			for _, lang in ipairs(ts.get_installed()) do
 				installed[lang] = true
 			end
 			local missing = vim.tbl_filter(function(l) return not installed[l] end, ensure)
-			if #missing > 0 then
+			if can_install and #missing > 0 then
 				ts.install(missing)
 			end
 			local available
@@ -36,6 +38,9 @@ return {
 					end
 					if vim.treesitter.language.add(lang) then
 						start(args.buf, lang)
+						return
+					end
+					if not can_install then
 						return
 					end
 					available = available or ts.get_available()
