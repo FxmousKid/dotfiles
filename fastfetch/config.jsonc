@@ -83,7 +83,7 @@
             "type": "command",
             "key": "  OS Age ",
             "keyColor": "magenta",
-            "text": "birth_install=$(stat -c %W / 2>/dev/null || stat -f %B / 2>/dev/null); current=$(date +%s); if [ -n \"$birth_install\" ] && [ \"$birth_install\" -gt 0 ]; then echo $(((current - birth_install) / 86400)) days; else echo unknown; fi"
+            "text": "b=$(stat -c %W / 2>/dev/null || stat -f %B / 2>/dev/null); case \"$b\" in ''|0|*[!0-9]*) echo unknown ;; *) echo $((($(date +%s) - b) / 86400)) days ;; esac"
         },
         {
             "type": "uptime",

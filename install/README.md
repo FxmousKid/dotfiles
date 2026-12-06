@@ -78,8 +78,8 @@ when its command runs. Command output goes to `~/.local/state/dotfiles/install.l
 shows its tail. The run exits 1 if a planned tool is still missing; skipped tools don't fail it.
 
 **Default shell.** With the zsh component: zsh's path is added to `/etc/shells`, then `chsh`
-(through sudo when there is no TTY), else `usermod`. Without sudo, or on busybox systems
-like Alpine (`apk add shadow` provides `chsh`), it prints the command instead.
+(through sudo when there is no TTY), else `usermod`; Alpine gets `shadow` for them first.
+Without sudo it prints the command instead.
 
 Custom installers:
 

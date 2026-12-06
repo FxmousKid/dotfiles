@@ -180,11 +180,12 @@ ensure_default_shell() {
   grep -qx "$zshpath" /etc/shells 2>/dev/null \
     || printf '%s\n' "$zshpath" | as_root tee -a /etc/shells >/dev/null \
     || { warn "couldn't add $zshpath to /etc/shells"; return 0; }
+  # busybox (Alpine) has no chsh/usermod; shadow provides them.
+  [ "$PM" = apk ] && ! have chsh && ! have usermod && { pm_install shadow || true; }
   if [ -t 0 ] && have chsh; then chsh -s "$zshpath" && return 0
   elif have chsh; then as_root chsh -s "$zshpath" "$user" >/dev/null 2>&1 && return 0
   elif have usermod; then as_root usermod -s "$zshpath" "$user" && return 0
   fi
-  # busybox (Alpine) has neither: `apk add shadow` provides chsh.
   warn "default shell unchanged — run: chsh -s $zshpath"
 }
 
