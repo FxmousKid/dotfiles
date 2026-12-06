@@ -11,4 +11,5 @@ Tmux config with plugins and session restore.
 
 - tpm · tmux-sensible · tmux-continuum · tmux-resurrect · feqzz/tmux-mpv-info
 
-TPM installs itself on first run if it's missing.
+TPM installs itself on first run if it's missing. The resurrect save hook needs
+`sponge` (moreutils).

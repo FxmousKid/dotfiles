@@ -23,7 +23,6 @@ layout {
 
                 tab_normal   "#[fg=#565f89] {index}:{name} "
                 tab_active   "#[fg=#aa8ee6,bold] {index}:{name} "
-                // No command widgets: no weather, Git, or clock/date polling.
             }
         }
     }

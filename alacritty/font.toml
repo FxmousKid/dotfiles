@@ -1,26 +1,8 @@
-# Font configuration : jetbrain mono
 [font]
 size = 16
 
-# [font.normal]
-# family = "JetBrains Mono"
-# style = "SemiBold"
-
-# [font.bold]
-# family = "JetBrains Mono"
-# style = "Bold"
-
-# [font.bold_italic]
-# family = "JetBrains Mono"
-# style = "Heavy Italic"
-
-# [font.italic]
-# family = "JetBrains Mono"
-# style = "Medium Italic"
-
 [font.normal]
 family = "JetBrainsMono Nerd Font"
-# style = "Normal"
 
 [font.bold]
 family = "JetBrainsMono Nerd Font"

@@ -1,18 +1,7 @@
 #!/bin/sh
 
-# Entry point Karabiner calls. Builds maximize-windowed.swift on first run, and
-# again whenever the source, the CPU architecture or the macOS major version
-# changes.
-#
-# The binary stays at this fixed path but is deliberately NOT committed: a build
-# carries the minos of the machine that produced it, so one built on macOS 26
-# aborts in dyld on macOS 15 — libswift_DarwinFoundation2.dylib simply is not
-# there to load — and the shortcut dies silently, because Karabiner discards
-# whatever this script prints. Every machine builds its own.
-#
-# Staleness is tracked with a stamp file rather than mtimes: a fresh `git clone`
-# stamps every file with the same checkout time, so `src -nt bin` reads false
-# even when the binary came from another machine entirely.
+# Entry point Karabiner calls. Builds maximize-windowed.swift per machine and
+# rebuilds when the stamp (arch, macOS major, source checksum) changes; see README.
 
 set -eu
 
@@ -27,7 +16,6 @@ note() {
 	printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$log"
 }
 
-# Keep the log from growing without bound.
 if [ -f "$log" ] && [ "$(wc -c <"$log")" -gt 262144 ]; then
 	tail -c 65536 "$log" >"$log.trimmed" && mv "$log.trimmed" "$log"
 fi
@@ -36,9 +24,7 @@ if [ "${MAXIMIZE_WINDOWED_DEBUG:-0}" = 1 ]; then
 	note "invoked args=$*"
 fi
 
-# What this machine should have built. The macOS major version is what decides
-# which Swift runtime dylibs exist, so it belongs in the identity; the patch
-# level does not, and would only force needless rebuilds.
+# The macOS major version decides which Swift runtime dylibs exist.
 build_id() {
 	printf '%s %s %s\n' \
 		"$(uname -m)" \
@@ -58,8 +44,7 @@ build() {
 
 	note 'compiling'
 
-	# Build to a temp path first so a concurrent invocation never executes a
-	# half-written binary.
+	# Temp path, so a concurrent invocation never runs a half-written binary.
 	tmp_bin="$bin.$$"
 	if swiftc -O "$src" -o "$tmp_bin" >>"$log" 2>&1; then
 		chmod +x "$tmp_bin"
@@ -81,8 +66,7 @@ run() {
 }
 
 if [ ! -x "$bin" ] || [ "$(build_id)" != "$(cat "$stamp" 2>/dev/null || true)" ]; then
-	# An older build beats no window management at all, so a failed compile is
-	# only fatal when there is nothing to fall back on.
+	# A failed compile is fatal only when there is no older build to fall back on.
 	if ! build && [ ! -x "$bin" ]; then
 		exit 1
 	fi
@@ -90,9 +74,7 @@ fi
 
 run "$@"
 
-# A binary built for a newer macOS aborts in dyld before main() ever runs, which
-# no stamp can predict (a stamp written by hand, a binary copied in, a stamp
-# lost). Treat a launch failure as a reason to rebuild once and try again.
+# A binary built for a newer macOS aborts in dyld; rebuild once and retry.
 if [ "$status" -ne 0 ] && [ "$attempted_build" -eq 0 ] &&
 	printf '%s' "$output" | grep -q 'Library not loaded\|dyld\[\|Bad CPU type'; then
 	note 'binary will not launch on this machine — rebuilding'
@@ -104,7 +86,6 @@ fi
 
 if [ -n "$output" ]; then
 	note "$output"
-	# Karabiner discards this; a human running --dry-run wants to read it.
 	printf '%s\n' "$output"
 fi
 

@@ -1,13 +1,13 @@
 {
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-	"logo": {
-		"type": "file",
-		"source": "~/.config/fastfetch/logos/apple-purple.txt",
-		"padding": {
-			"top": 6,
-			"left": 2
-		}
-	},
+    "logo": {
+        "type": "file",
+        "source": "~/.config/fastfetch/logos/apple-purple.txt",
+        "padding": {
+            "top": 6,
+            "left": 2
+        }
+    },
     "modules": [
         "break",
         {
@@ -53,7 +53,7 @@
             "type": "command",
             "key": "   OS ",
             "keyColor": "yellow",
-			"text": "if [ -r /etc/os-release ]; then . /etc/os-release && printf '%s\\n' \"${PRETTY_NAME:-$NAME}\"; else uname -s; fi"
+            "text": "if [ -r /etc/os-release ]; then . /etc/os-release && printf '%s\\n' \"${PRETTY_NAME:-$NAME}\"; else uname -s; fi"
         },
         {
             "type": "kernel",
@@ -70,7 +70,7 @@
             "key": "└ └",
             "keyColor": "yellow"
         },
-		{
+        {
             "type": "custom",
             "format": "\u001b[90m└────────────────────────────────────────────────────┘"
         },
@@ -90,11 +90,11 @@
             "key": "  Uptime ",
             "keyColor": "magenta"
         },
-		{
-			"type": "battery",
-			"key": "  Battery ",
-			"keyColor": "magenta"
-		},
+        {
+            "type": "battery",
+            "key": "  Battery ",
+            "keyColor": "magenta"
+        },
         {
             "type": "custom",
             "format": "\u001b[90m└────────────────────────────────────────────────────┘"

@@ -1,7 +1,5 @@
 themes {
-    // Default: close to LunarVim's `lunar` palette, but with the statusline
-    // blocks pulled down to Alacritty's transparent primary bg so the
-    // statusline surround does not tint the wallpaper blue.
+    // green holds the purple accent: Zellij uses it for the active tab.
     tokyo-night {
         fg "#c0caf5"
         bg "#1a1b26"
@@ -16,7 +14,6 @@ themes {
         orange "#ff9e64"
     }
 
-    // Same family, slightly lighter and smoother on large terminal surfaces.
     tokyo-night-storm {
         fg "#c0caf5"
         bg "#24283b"
@@ -31,8 +28,6 @@ themes {
         orange "#ff9e64"
     }
 
-    // More saturated and polished; good if you like Tokyo Night but want the
-    // active tab to feel brighter without making inactive tabs purple-heavy.
     tokyo-night-moon {
         fg "#c8d3f5"
         bg "#222436"
@@ -47,8 +42,6 @@ themes {
         orange "#ff966c"
     }
 
-    // Lowest-drama option: still Tokyo Night, but green/blue/cyan carry more
-    // of the UI and the purple accent is deliberately muted.
     tokyo-night-muted {
         fg "#c0caf5"
         bg "#1a1b26"
@@ -63,9 +56,6 @@ themes {
         orange "#ff9e64"
     }
 
-    // Inspired by your Yazi flavor: blue carries the selected/primary UI,
-    // #292e42 carries inactive blocks, and the green slot is your darker
-    // purple accent so Zellij's active-tab highlight avoids green entirely.
     tokyo-night-yazi {
         fg "#c0caf5"
         bg "#1a1b26"

@@ -1,16 +1,13 @@
 [keyboard]
 bindings = [
-	# Alt + J/K : drag lines in nvim (LunarVim keybinds)
+	# Option composes characters on macOS; send Alt sequences for Neovim and MultiView.
 	{ key = "J", mods = "Alt", chars = "\u001bj" },
 	{ key = "K", mods = "Alt", chars = "\u001bk" },
-
-	# macOS Option defaults to character composition; emit Alt + M for MultiView
 	{ key = "M", mods = "Alt", chars = "\u001bm" },
 
-	# sends a newline to the CLI instead of executing the command
+	# Newline without submitting.
 	{ key = "Return", mods = "Shift", chars = "\u001B\r" },
 
-	# rebinds cmd + capslock + w to recevice a 'w' instead of
-	# closing the window, which is the default behavior on macOS
+	# Type 'w' instead of closing the window.
 	{ key = "W", mods = "Command", action = "ReceiveChar" },
 ]

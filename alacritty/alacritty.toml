@@ -6,17 +6,8 @@ import = [
 	"~/.config/alacritty/keyboard.toml",
 ]
 
-# hot reload for config
-live_config_reload = true
-
-
 [env]
 TERM = "xterm-256color"
 
 [colors]
 transparent_background_colors = true
-
-[[keyboard.bindings]]
-key = "Return"
-mods = "Shift"
-chars = "\u001B\r"
