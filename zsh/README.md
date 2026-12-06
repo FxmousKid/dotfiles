@@ -37,7 +37,7 @@ macOS has a catch: it runs `path_helper` after `zshenv` and wipes custom PATH
 entries. So `zprofile` rebuilds PATH again afterwards — that's why your dirs
 survive.
 
-Neovim's directory from bob (`$RELEASES/nvim-bin`) is on that list, so `nvim`
+Neovim's directory from bob (`$RELEASES/nvim/nvim-bin`) is on that list, so `nvim`
 is found in every shell, scripts included. `zshenv` also exports `BOB_CONFIG`
 so bob reads `~/.config/bob` on macOS too.
 

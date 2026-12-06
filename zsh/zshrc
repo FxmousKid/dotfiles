@@ -398,7 +398,7 @@ export SDKMAN_DIR="${SDKMAN_DIR:-$HOME/.sdkman}"
 # --- LunarVim (legacy) ---------------------------------------------------------
 # `lvim` runs on the Neovim it was built for (0.10.4, installed by bob next to
 # the main one by install/install-lvim.sh); a host file may point it elsewhere.
-[[ -x "$RELEASES/v0.10.4/bin/nvim" ]] && lvim() { PATH="$RELEASES/v0.10.4/bin:$PATH" command lvim "$@"; }
+[[ -x "$RELEASES/nvim/v0.10.4/bin/nvim" ]] && lvim() { PATH="$RELEASES/nvim/v0.10.4/bin:$PATH" command lvim "$@"; }
 
 # --- Per-machine config ------------------------------------------------------
 # Loaded last so it can override anything above. device_name() comes from

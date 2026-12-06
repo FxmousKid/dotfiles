@@ -24,7 +24,7 @@ links here.
 ## Setup
 
 - Neovim comes from bob: `bob use 0.12.7`. The binary lands in
-  `~/Releases/nvim-bin` (see [bob/](../bob/README.md)), which `zsh/zshenv` puts on PATH.
+  `~/Releases/nvim/nvim-bin` (see [bob/](../bob/README.md)), which `zsh/zshenv` puts on PATH.
 - `$EDITOR` is `nvim`; Lazygit and Yazi open files with it.
 - Language servers come from Mason (`:Mason`) and start on their filetypes.
 - `lvim` (LunarVim, [../lvim](../lvim/)) is kept as a legacy editor on Neovim 0.10.4.

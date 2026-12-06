@@ -49,7 +49,7 @@ zsh_prepend_paths() {
     "$HOME/.config/bin" \
     "$HOME/.local/share/zap" \
     "$HOME/.yazi/target/release" \
-    "$RELEASES/nvim-bin" \
+    "$RELEASES/nvim/nvim-bin" \
     "$GOBIN" \
     "$PNPM_HOME"; do
     [[ -n "$dir" && -d "$dir" ]] && path=("$dir" $path)

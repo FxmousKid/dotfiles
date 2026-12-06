@@ -5,7 +5,7 @@
 #  NOT ACTIVE YET. To enable on that machine:
 #    1. run `get_device_id` there and copy the hash
 #    2. add it to device_name() in ../zshenv:   <hash>) printf asahim1 ;;
-#    3. run `bob use 0.12.7` (Neovim lands in $RELEASES/nvim-bin, see zshenv)
+#    3. run `bob use 0.12.7` (Neovim lands in $RELEASES/nvim/nvim-bin, see zshenv)
 # =============================================================================
 
 # --- device-specific PATHs (typeset -U keeps PATH deduped) -------------------

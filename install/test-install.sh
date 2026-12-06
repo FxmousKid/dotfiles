@@ -4,7 +4,7 @@
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-export PATH="$HOME/.local/bin:$HOME/Releases/nvim-bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/Releases/nvim/nvim-bin:$PATH"
 # SSH/cloud-init runners often omit TERM. Give terminal-aware startup hooks and
 # CLI config validators a conservative value so a headless smoke run is quiet.
 export TERM="${TERM:-xterm-256color}"
@@ -55,7 +55,7 @@ nvim_version="$(nvim --version | head -1)"
 printf 'Version verified: %s\n' "$nvim_version"
 
 nvim --headless -c 'quitall' >/dev/null
-PATH="$HOME/Releases/v0.10.4/bin:$PATH" lvim --headless -c 'quitall' >/dev/null
+PATH="$HOME/Releases/nvim/v0.10.4/bin:$PATH" lvim --headless -c 'quitall' >/dev/null
 zsh -lic 'command -v nvim lvim atuin zellij yazi lazygit >/dev/null'
 zellij setup --check >/dev/null
 

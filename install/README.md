@@ -172,8 +172,8 @@ alternate manifest with `INSTALL_TOOLS_MANIFEST=/path/to/tools.sh`.
 - Two Neovims, both from bob. The `nvim` row installs and *uses* v0.12.7 (the
   manifest's `NVIM_DEFAULT`), which the main config in `nvim/` needs; bob's
   proxy is linked into `~/.local/bin/nvim`, and `zsh/zshenv` puts
-  `$RELEASES/nvim-bin` on PATH. The `lvim` row only *installs* v0.10.4 in
-  `$RELEASES/v0.10.4`, and zshrc's `lvim` function puts it first on PATH.
+  `$RELEASES/nvim/nvim-bin` on PATH. The `lvim` row only *installs* v0.10.4 in
+  `$RELEASES/nvim/v0.10.4`, and zshrc's `lvim` function puts it first on PATH.
   `zsh/zshenv` exports `BOB_CONFIG`, because bob on macOS otherwise ignores
   `~/.config/bob`. Switch the main one with `bob use <v>`.
 - LunarVim's v0.10.4 is deliberate: it's the first release with upstream

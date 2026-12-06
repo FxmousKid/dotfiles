@@ -81,7 +81,7 @@ usage() {
 
 # --- bob's nvim proxy dir ------------------------------------------------------
 # bob does NOT put nvim on PATH by itself: it drops a proxy binary in its
-# installation_location (this repo's linked config: "$HOME/Releases/nvim-bin",
+# installation_location (this repo's linked config: "$HOME/Releases/nvim/nvim-bin",
 # stored with a LITERAL $HOME), falling back to bob's default.
 bob_nvim_dir() {
   cfg="${XDG_CONFIG_HOME:-$HOME/.config}/bob/config.json"
@@ -138,7 +138,7 @@ ensure_bob_dirs() {
   # bob hard-errors (yet exits 0!) when a directory from its config is
   # missing: "ERROR Custom directory /home/ubuntu/Releases/ doesn't exist!".
   # The linked config stores paths with a LITERAL $HOME in the value
-  # (e.g. "downloads_location": "$HOME/Releases/"), so expand that ourselves
+  # (e.g. "downloads_location": "$HOME/Releases/nvim/"), so expand that ourselves
   # and pre-create every "*_location" path. Dumb grep/sed on purpose (no jq).
   cfg="${XDG_CONFIG_HOME:-$HOME/.config}/bob/config.json"
   # no config: bob's defaults live under ~/.local/share, which it creates itself
