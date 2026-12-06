@@ -1,8 +1,5 @@
--- kotlin-language-server bundles an IntelliJ core whose JavaVersion parser
--- rejects JDK 25+ ("IllegalArgumentException: 25.0.3"), so run it on the
--- newest 21.x SDKMAN candidate regardless of the shell's default java.
-local home = os.getenv("HOME")
-local java_dir = (os.getenv("SDKMAN_DIR") or (home .. "/.sdkman")) .. "/candidates/java"
+-- Its bundled IntelliJ core rejects JDK 25+, so run it on the newest SDKMAN 21.x.
+local java_dir = (os.getenv("SDKMAN_DIR") or (os.getenv("HOME") .. "/.sdkman")) .. "/candidates/java"
 local jdk21
 for _, dir in ipairs(vim.fn.glob(java_dir .. "/21*", true, true)) do
 	if vim.fn.isdirectory(dir) == 1 then

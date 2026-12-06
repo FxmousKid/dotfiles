@@ -1,4 +1,4 @@
--- pyright without "unused" diagnostics (was lua/user/python_lsp.lua).
+-- No "unused" diagnostics.
 local function filter_unused(diagnostics)
 	local kept = {}
 	for _, d in ipairs(diagnostics) do

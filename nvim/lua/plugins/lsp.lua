@@ -1,13 +1,10 @@
--- LSP: Neovim's built-in client (lua/core/lsp.lua, lsp/*.lua), server
--- definitions from nvim-lspconfig, installs from Mason, Lua types from lazydev.
 local lsp = require("core.lsp")
 
 return {
 	{
 		"mason-org/mason.nvim",
 		cmd = { "Mason", "MasonInstall", "MasonUninstall", "MasonUninstallAll", "MasonLog", "MasonUpdate" },
-		-- Mason's bin/ goes on PATH at startup (cheap), like LunarVim's bootstrap,
-		-- so servers resolve before Mason itself loads.
+		-- Servers must resolve before Mason loads.
 		init = function()
 			local bin = vim.fn.stdpath("data") .. "/mason/bin"
 			if not vim.env.PATH:find(bin, 1, true) then
@@ -16,14 +13,7 @@ return {
 		end,
 		opts = {
 			PATH = "skip",
-			ui = {
-				check_outdated_packages_on_open = true,
-				width = 0.8,
-				height = 0.9,
-				border = "rounded",
-				icons = { package_installed = "◍", package_pending = "◍", package_uninstalled = "◍" },
-			},
-			max_concurrent_installers = 4,
+			ui = { border = "rounded" },
 		},
 	},
 
@@ -36,8 +26,6 @@ return {
 			"b0o/schemastore.nvim",
 		},
 		config = function()
-			-- Installed Mason servers start on their filetypes, as LunarVim's
-			-- generated templates did; yours and LunarVim's skipped ones excluded.
 			require("mason-lspconfig").setup({
 				automatic_enable = { exclude = vim.list_extend(vim.deepcopy(lsp.manual), lsp.never_auto) },
 			})
@@ -46,8 +34,6 @@ return {
 	},
 
 	{
-		-- Replaces neodev (end of life): vim.* and plugin types in Lua files,
-		-- loaded only for the libraries a file actually requires.
 		"folke/lazydev.nvim",
 		ft = "lua",
 		opts = {
@@ -57,6 +43,5 @@ return {
 		},
 	},
 
-	{ "b0o/schemastore.nvim", lazy = true },
 	{ "mfussenegger/nvim-jdtls", ft = "java" },
 }

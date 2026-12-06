@@ -1,6 +1,4 @@
--- Start only inside a Tailwind project, as LunarVim's lspconfig did.
--- Current nvim-lspconfig also treats any git repository as a Tailwind v4
--- project, which started a tailwind server on every markdown/html file.
+-- Only inside a Tailwind project: nvim-lspconfig's root also matches any git repository.
 local markers = {
 	"tailwind.config.js", "tailwind.config.cjs", "tailwind.config.mjs", "tailwind.config.ts",
 	"postcss.config.js", "postcss.config.cjs", "postcss.config.mjs", "postcss.config.ts",

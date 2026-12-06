@@ -1,42 +1,22 @@
--- Editing tools LunarVim ships: which-key, telescope, nvim-tree,
--- toggleterm, project, gitsigns, comments, autopairs, bigfile.
 local icons = require("core.icons")
 
 return {
 	{
-		-- v3 with the "classic" layout: the bottom panel LunarVim's v1 showed.
 		"folke/which-key.nvim",
 		event = "VeryLazy",
 		cmd = "WhichKey",
 		config = function()
 			local wk = require("which-key")
 			wk.setup({
-				preset = "classic",
-				-- which-key v1 (LunarVim) opened the popup after 'timeoutlen'
 				delay = function() return vim.o.timeoutlen end,
 				plugins = {
 					marks = false,
 					registers = false,
-					spelling = { enabled = true, suggestions = 20 },
 					presets = { operators = false, motions = false, text_objects = false, windows = false, nav = false, z = false, g = false },
 				},
-				icons = {
-					breadcrumb = icons.ui.DoubleChevronRight,
-					separator = icons.ui.BoldArrowRight,
-					group = icons.ui.Plus,
-					mappings = false,
-				},
-				keys = { scroll_down = "<c-d>", scroll_up = "<c-u>" },
-				win = {
-					border = "single",
-					padding = { 2, 2 },
-					wo = { winblend = 0 },
-				},
-				layout = { width = { min = 20, max = 50 }, spacing = 3, align = "left" },
-				show_help = true,
-				show_keys = true,
-				-- LunarVim's triggers_blacklist: no popup for j/k in insert and visual mode.
-				triggers = { { "<auto>", mode = "nxso" } },
+				icons = { separator = icons.ui.BoldArrowRight, group = icons.ui.Plus, mappings = false },
+				win = { border = "single", padding = { 2, 2 } },
+				layout = { width = { min = 20, max = 50 } },
 				disable = { ft = { "TelescopePrompt" } },
 				filter = function(mapping) return mapping.desc and mapping.desc ~= "" end,
 			})
@@ -55,8 +35,6 @@ return {
 		},
 		config = function()
 			local actions = require("telescope.actions")
-			local previewers = require("telescope.previewers")
-			local sorters = require("telescope.sorters")
 			local send_to_qf = function(...)
 				actions.smart_send_to_qflist(...)
 				actions.open_qflist(...)
@@ -64,20 +42,12 @@ return {
 			local defaults = require("telescope.themes").get_dropdown({
 				prompt_prefix = icons.ui.Telescope .. " ",
 				selection_caret = icons.ui.Forward .. " ",
-				entry_prefix = "  ",
-				initial_mode = "insert",
-				selection_strategy = "reset",
-				layout_config = {},
 				vimgrep_arguments = { "rg", "--color=never", "--no-heading", "--with-filename", "--line-number", "--column", "--smart-case", "--hidden", "--glob=!.git/" },
 				mappings = {
 					i = {
-						["<C-n>"] = actions.move_selection_next,
-						["<C-p>"] = actions.move_selection_previous,
-						["<C-c>"] = actions.close,
 						["<C-j>"] = actions.cycle_history_next,
 						["<C-k>"] = actions.cycle_history_prev,
 						["<C-q>"] = send_to_qf,
-						["<CR>"] = actions.select_default,
 					},
 					n = {
 						["<C-n>"] = actions.move_selection_next,
@@ -89,16 +59,10 @@ return {
 				path_display = { "smart" },
 				winblend = 0,
 				border = {},
-				color_devicons = true,
 				set_env = { COLORTERM = "truecolor" },
 			})
 			local telescope = require("telescope")
 			telescope.setup({
-				file_previewer = previewers.vim_buffer_cat.new,
-				grep_previewer = previewers.vim_buffer_vimgrep.new,
-				qflist_previewer = previewers.vim_buffer_qflist.new,
-				file_sorter = sorters.get_fuzzy_file,
-				generic_sorter = sorters.get_generic_fuzzy_sorter,
 				defaults = defaults,
 				pickers = {
 					find_files = { hidden = true },
@@ -110,9 +74,6 @@ return {
 					},
 					git_files = { hidden = true, show_untracked = true },
 					colorscheme = { enable_preview = true },
-				},
-				extensions = {
-					fzf = { fuzzy = true, override_generic_sorter = true, override_file_sorter = true, case_mode = "smart_case" },
 				},
 			})
 			pcall(telescope.load_extension, "projects")
@@ -149,41 +110,14 @@ return {
 			require("nvim-tree").setup({
 				on_attach = on_attach,
 				auto_reload_on_write = false,
-				disable_netrw = false,
-				hijack_cursor = false,
-				hijack_netrw = true,
-				hijack_unnamed_buffer_when_opening = false,
-				sort = { sorter = "name", folders_first = true, files_first = false },
-				prefer_startup_root = false,
 				sync_root_with_cwd = true,
-				reload_on_bufenter = false,
-				respect_buf_cwd = true, -- project.nvim is active
-				select_prompts = false,
-				view = vim.tbl_extend("force", user.view, { side = "left" }),
+				respect_buf_cwd = true,
+				view = user.view,
 				renderer = {
-					add_trailing = false,
-					group_empty = false,
 					highlight_git = "name",
-					highlight_opened_files = "none",
 					root_folder_label = ":t",
-					full_name = false,
-					indent_width = 2,
-					special_files = { "Cargo.toml", "Makefile", "README.md", "readme.md" },
-					symlink_destination = true,
-					highlight_diagnostics = "none",
-					highlight_modified = "none",
-					highlight_bookmarks = "none",
-					highlight_clipboard = "name",
-					indent_markers = { enable = false, inline_arrows = true },
 					icons = {
-						web_devicons = { file = { enable = true, color = true }, folder = { enable = false, color = true } },
-						git_placement = "before",
 						padding = " ",
-						symlink_arrow = " ➛ ",
-						modified_placement = "after",
-						diagnostics_placement = "signcolumn",
-						bookmarks_placement = "signcolumn",
-						show = { file = true, folder = true, folder_arrow = true, git = true, modified = true, diagnostics = true, bookmarks = true },
 						glyphs = {
 							default = icons.ui.Text,
 							symlink = icons.ui.FileSymlink,
@@ -194,9 +128,6 @@ return {
 								arrow_open = icons.ui.TriangleShortArrowDown,
 								default = icons.ui.Folder,
 								open = icons.ui.FolderOpen,
-								empty = icons.ui.EmptyFolder,
-								empty_open = icons.ui.EmptyFolderOpen,
-								symlink = icons.ui.FolderSymlink,
 								symlink_open = icons.ui.FolderOpen,
 							},
 							git = {
@@ -206,65 +137,22 @@ return {
 								renamed = icons.git.FileRenamed,
 								untracked = icons.git.FileUntracked,
 								deleted = icons.git.FileDeleted,
-								ignored = icons.git.FileIgnored,
 							},
 						},
 					},
 				},
-				-- `nvim <dir>` opens the tree (LunarVim used lir.nvim for this)
-				hijack_directories = { enable = true, auto_open = true },
-				update_focused_file = { enable = true, update_root = { enable = true, ignore_list = {} }, exclude = false },
-				diagnostics = {
-					enable = true,
-					show_on_dirs = false,
-					show_on_open_dirs = true,
-					debounce_delay = 50,
-					severity = { min = vim.diagnostic.severity.HINT, max = vim.diagnostic.severity.ERROR },
-					icons = {
-						hint = icons.diagnostics.BoldHint,
-						info = icons.diagnostics.BoldInformation,
-						warning = icons.diagnostics.BoldWarning,
-						error = icons.diagnostics.BoldError,
-					},
-				},
-				filters = vim.tbl_extend("force", {
-					enable = true,
-					git_clean = false,
-					git_ignored = false,
-					no_bookmark = false,
-					no_buffer = false,
-					custom = { "node_modules", "\\.cache" },
-					exclude = {},
-				}, user.filters),
-				filesystem_watchers = { enable = true, debounce_delay = 50, ignore_dirs = {} },
-				git = { enable = true, show_on_dirs = true, show_on_open_dirs = true, disable_for_dirs = {}, timeout = 400 },
+				update_focused_file = { enable = true, update_root = { enable = true } },
+				diagnostics = { enable = true, debounce_delay = 50, icons = { hint = icons.diagnostics.BoldHint } },
+				filters = vim.tbl_extend("force", { git_ignored = false, custom = { "node_modules", "\\.cache" } }, user.filters),
+				filesystem_watchers = { ignore_dirs = {} },
 				actions = {
-					use_system_clipboard = true,
-					change_dir = { enable = true, global = false, restrict_above_cwd = false },
-					expand_all = { max_folder_discovery = 300, exclude = {} },
-					file_popup = { open_win_config = { col = 1, row = 1, relative = "cursor", border = "shadow", style = "minimal" } },
 					open_file = {
-						quit_on_open = false,
-						eject = true,
 						resize_window = false,
 						window_picker = {
-							enable = true,
-							picker = "default",
-							chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890",
-							exclude = {
-								filetype = { "notify", "lazy", "qf", "diff", "fugitive", "fugitiveblame" },
-								buftype = { "nofile", "terminal", "help" },
-							},
+							exclude = { filetype = { "notify", "lazy", "qf", "diff", "fugitive", "fugitiveblame" } },
 						},
 					},
-					remove_file = { close_window = true },
 				},
-				live_filter = { prefix = "[FILTER]: ", always_show_folders = true },
-				tab = { sync = { open = false, close = false, ignore = {} } },
-				notify = { threshold = vim.log.levels.INFO, absolute_path = true },
-				ui = { confirm = { remove = true, trash = true, default_yes = false } },
-				modified = { enable = false, show_on_dirs = true, show_on_open_dirs = true },
-				help = { sort_by = "key" },
 			})
 		end,
 	},
@@ -277,37 +165,23 @@ return {
 		opts = {
 			size = 20,
 			open_mapping = [[<c-\>]],
-			hide_numbers = false, -- yours (LunarVim's default was true)
-			shade_filetypes = {},
-			shade_terminals = true,
+			hide_numbers = false,
 			shading_factor = 2,
-			start_in_insert = true,
-			insert_mappings = true,
 			persist_size = false,
 			direction = "float",
-			close_on_exit = true,
-			auto_scroll = true,
-			float_opts = { border = "curved", winblend = 0 },
+			float_opts = { border = "curved" },
 			highlights = { FloatBorder = { link = "Normal" }, NormalFloat = { link = "Normal" } },
-			winbar = { enabled = false },
 		},
 	},
 
 	{
-		-- Maintained fork of ahmedkhalf/project.nvim (archived), same module.
 		"DrKJeff16/project.nvim",
 		event = "VimEnter",
 		cmd = "Telescope projects",
 		config = function()
 			require("project").setup({
-				manual_mode = false,
-				lsp = { enabled = false }, -- LunarVim's detection_methods = { "pattern" }
+				lsp = { enabled = false },
 				patterns = { ".git", "_darcs", ".hg", ".bzr", ".svn", "Makefile", "package.json", "pom.xml" },
-				exclude_dirs = {},
-				show_hidden = false,
-				silent_chdir = true,
-				scope_chdir = "global",
-				datapath = vim.fn.stdpath("cache"),
 			})
 		end,
 	},
@@ -324,23 +198,13 @@ return {
 				topdelete = { text = icons.ui.Triangle },
 				changedelete = { text = icons.ui.BoldLineLeft },
 			},
-			signcolumn = true,
-			numhl = false,
-			linehl = false,
-			word_diff = false,
-			watch_gitdir = { interval = 1000, follow_files = true },
 			attach_to_untracked = true,
-			current_line_blame = false,
-			current_line_blame_opts = { virt_text = true, virt_text_pos = "eol", delay = 1000, ignore_whitespace = false },
 			current_line_blame_formatter = "<author>, <author_time:%Y-%m-%d> - <summary>",
-			sign_priority = 6,
 			update_debounce = 200,
-			max_file_length = 40000,
-			preview_config = { border = "rounded", style = "minimal", relative = "cursor", row = 0, col = 1 },
+			preview_config = { border = "rounded" },
 		},
 	},
 
-	-- Comments: Comment.nvim (gc/gb, gcc/gbc, gcO/gco/gcA) ----------------
 	{
 		"numToStr/Comment.nvim",
 		event = "User FileOpened",
@@ -353,18 +217,11 @@ return {
 		dependencies = { "JoosepAlviste/nvim-ts-context-commentstring" },
 		config = function()
 			require("ts_context_commentstring").setup({
-					enable_autocmd = false,
-					-- LunarVim commented C lines with //; the current plugin maps C to /* */
-					languages = { c = { __default = "// %s", __multiline = "/* %s */" } },
-				})
+				enable_autocmd = false,
+				languages = { c = { __default = "// %s", __multiline = "/* %s */" } },
+			})
 			require("Comment").setup({
-				padding = true,
-				sticky = true,
 				ignore = "^$",
-				mappings = { basic = true, extra = true },
-				toggler = { line = "gcc", block = "gbc" },
-				opleader = { line = "gc", block = "gb" },
-				extra = { above = "gcO", below = "gco", eol = "gcA" },
 				pre_hook = require("ts_context_commentstring.integrations.comment_nvim").create_pre_hook(),
 			})
 		end,
@@ -379,23 +236,8 @@ return {
 				ts_config = { lua = { "string", "source" }, javascript = { "string", "template_string" }, java = false },
 				disable_filetype = { "TelescopePrompt", "spectre_panel" },
 				disable_in_macro = false,
-				ignored_next_char = string.gsub([[ [%w%%%'%[%"%.] ]], "%s+", ""),
-				enable_moveright = true,
-				enable_afterquote = true,
-				map_c_w = false,
-				map_bs = true,
-				disable_in_visualblock = false,
-				fast_wrap = {
-					map = "<M-e>",
-					chars = { "{", "[", "(", '"', "'" },
-					pattern = string.gsub([[ [%'%"%)%>%]%)%}%,] ]], "%s+", ""),
-					offset = 0,
-					end_key = "$",
-					keys = "qwertyuiopzxcvbnmasdfghjkl",
-					check_comma = true,
-					highlight = "Search",
-					highlight_grey = "Comment",
-				},
+				ignored_next_char = "[%w%%%'%[%\"%.]",
+				fast_wrap = { pattern = "[%'%\"%)%>%]%)%}%,]" },
 			})
 		end,
 	},

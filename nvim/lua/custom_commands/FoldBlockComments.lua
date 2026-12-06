@@ -1,11 +1,10 @@
 vim.api.nvim_create_user_command("FoldBlockComments", function()
   local buf = 0
   vim.wo.foldmethod = "manual"
-  vim.cmd.normal({ args = { "zE" }, bang = true }) -- clear existing manual folds
+  vim.cmd.normal({ args = { "zE" }, bang = true })
 
   local folds = {}
 
-  -- ---------- Tree-sitter path (preferred) ----------
   local ok_parser, parser = pcall(vim.treesitter.get_parser, buf)
   if ok_parser and parser then
     local tree = parser:parse()[1]
@@ -17,9 +16,8 @@ vim.api.nvim_create_user_command("FoldBlockComments", function()
         for id, node in query:iter_captures(root, buf, 0, -1) do
           if query.captures[id] == "comment" then
             local sr, _, er, _ = node:range()
-            -- Only fold *multi-line* comments (block comments)
             if er > sr then
-              table.insert(folds, { sr + 1, er + 1 }) -- 1-based lines
+              table.insert(folds, { sr + 1, er + 1 })
             end
           end
         end
@@ -27,7 +25,7 @@ vim.api.nvim_create_user_command("FoldBlockComments", function()
     end
   end
 
-  -- ---------- Fallback using block delimiters ----------
+  -- Fallback: block comment delimiters.
   local function add_delim_folds(left_delim, right_delim)
     local lpat = vim.pesc(left_delim)
     local rpat = vim.pesc(right_delim)
@@ -39,8 +37,6 @@ vim.api.nvim_create_user_command("FoldBlockComments", function()
         local e = s and line:find(rpat, s + #left_delim, false) or nil
         if s and not e then
           start = i
-        elseif s and e and e > s then
-          -- single-line /* ... */ — skip as it's not multi-line
         end
       else
         if line:find(rpat, 1, false) then
@@ -52,13 +48,11 @@ vim.api.nvim_create_user_command("FoldBlockComments", function()
   end
 
   if #folds == 0 then
-    -- Try to infer from 'commentstring' first
     local cs = vim.bo.commentstring or ""
     local left, right = cs:match("^(.*)%%s(.*)$")
     if left and right and left:match("%S") and right:match("%S") then
       add_delim_folds(vim.trim(left), vim.trim(right))
     else
-      -- Common language-specific fallbacks
       local map = {
         c       = { "/*",  "*/" }, cpp     = { "/*",  "*/" }, java   = { "/*","*/" },
         javascript = { "/*","*/" }, typescript = { "/*","*/" }, css = { "/*","*/" },
@@ -74,7 +68,7 @@ vim.api.nvim_create_user_command("FoldBlockComments", function()
     end
   end
 
-  -- Merge overlapping/adjacent ranges and create folds
+  -- Merge overlapping/adjacent ranges
   table.sort(folds, function(a,b) return a[1] < b[1] end)
   local merged = {}
   for _, r in ipairs(folds) do
@@ -92,9 +86,3 @@ vim.api.nvim_create_user_command("FoldBlockComments", function()
   vim.notify(("Folded %d block comment(s)."):format(#merged))
 end, { desc = "Fold all multi-line block comments in the current buffer" })
 
-
--- vim.api.nvim_create_autocmd("BufReadPost", {
---   callback = function()
---     require("user.fold_block_comments").fold_block_comments()
---   end,
--- })

@@ -27,6 +27,7 @@ links here.
   `~/Releases/nvim/nvim-bin` (see [bob/](../bob/README.md)), which `zsh/zshenv` puts on PATH.
 - `$EDITOR` is `nvim`; Lazygit and Yazi open files with it.
 - Language servers come from Mason (`:Mason`) and start on their filetypes.
+- C/C++ debugging needs codelldb: `:MasonInstall codelldb`.
 - `lvim` (LunarVim, [../lvim](../lvim/)) is kept as a legacy editor on Neovim 0.10.4.
 
 ## Known constraints

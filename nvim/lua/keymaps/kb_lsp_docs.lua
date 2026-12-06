@@ -1,14 +1,5 @@
 local common = require("keymaps.common")
-local leader = common.personal_leader
 
-vim.keymap.set({ "n", "i" }, leader .. "ls", "<cmd>LspStop<cr>",
-	vim.tbl_extend("force", common.keymap_opts, { desc = "Stop LSP" }))
+vim.keymap.set({ "n", "i" }, "\\ls", "<cmd>LspStop<cr>", { silent = true, desc = "Stop LSP" })
 
-for _, mode in ipairs({ "n", "i" }) do
-	common.which_key_register({
-		l = {
-			name = "LSP",
-			s = { "<cmd>LspStop<cr>", "Stop LSP" },
-		},
-	}, { mode = mode, prefix = leader })
-end
+common.which_key_add({ { "\\l", group = "LSP", mode = { "n", "i" } } })

@@ -1,8 +1,7 @@
--- LunarVim's buf_kill: close a buffer without closing its window.
+-- Delete a buffer without closing its windows.
 local M = {}
 
-function M.buf_kill(kill_command, bufnr, force)
-	kill_command = kill_command or "bd"
+function M.buf_kill(bufnr, force)
 	local bo, api, fn = vim.bo, vim.api, vim.fn
 	if bufnr == 0 or bufnr == nil then
 		bufnr = api.nvim_get_current_buf()
@@ -29,9 +28,6 @@ function M.buf_kill(kill_command, bufnr, force)
 		end
 	end
 	local windows = vim.tbl_filter(function(win) return api.nvim_win_get_buf(win) == bufnr end, api.nvim_list_wins())
-	if force then
-		kill_command = kill_command .. "!"
-	end
 	local buffers = vim.tbl_filter(function(buf) return api.nvim_buf_is_valid(buf) and bo[buf].buflisted end, api.nvim_list_bufs())
 	if #buffers > 1 and #windows > 0 then
 		for i, v in ipairs(buffers) do
@@ -44,7 +40,7 @@ function M.buf_kill(kill_command, bufnr, force)
 		end
 	end
 	if api.nvim_buf_is_valid(bufnr) and bo[bufnr].buflisted then
-		vim.cmd(string.format("%s %d", kill_command, bufnr))
+		vim.cmd(string.format("%s %d", force and "bd!" or "bd", bufnr))
 	end
 end
 

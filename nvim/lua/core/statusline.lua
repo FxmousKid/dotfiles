@@ -1,9 +1,5 @@
--- LunarVim's "lvim" lualine style and its components.
 local icons = require("core.icons")
-local colors = {
-	bg = "#202328", fg = "#bbc2cf", yellow = "#ECBE7B", cyan = "#008080", darkblue = "#081633",
-	green = "#98be65", orange = "#FF8800", violet = "#a9a1e1", magenta = "#c678dd", blue = "#51afef", red = "#ec5f67",
-}
+local colors = { green = "#98be65", yellow = "#ECBE7B", red = "#ec5f67" }
 local hide_in_width = function() return vim.o.columns > 100 end
 
 local c = {}
@@ -74,11 +70,8 @@ c.lsp = {
 }
 c.spaces = { function() return icons.ui.Tab .. " " .. vim.bo.shiftwidth end, padding = 1 }
 c.filetype = { "filetype", padding = { left = 1, right = 1 } }
--- Screen column, as LunarVim's lualine showed (tabs count their width);
--- current lualine counts characters instead.
-c.location = {
-	function() return string.format("%3d:%-2d", vim.fn.line("."), vim.fn.virtcol(".")) end,
-}
+-- Screen column (lualine's own counts a tab as one).
+c.location = { function() return string.format("%3d:%-2d", vim.fn.line("."), vim.fn.virtcol(".")) end }
 c.progress = { "progress", fmt = function() return "%P/%L" end, color = {} }
 
 local sections = {
@@ -92,15 +85,11 @@ local sections = {
 
 return {
 	options = {
-		theme = "auto",
 		globalstatus = true,
-		icons_enabled = true,
 		component_separators = { left = "", right = "" },
 		section_separators = { left = "", right = "" },
 		disabled_filetypes = { statusline = { "alpha" } },
 	},
 	sections = sections,
 	inactive_sections = vim.deepcopy(sections),
-	tabline = {},
-	extensions = {},
 }

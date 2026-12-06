@@ -1,5 +1,3 @@
--- clangd with your flags (was ftplugin/c.lua). Some settings are only
--- available as command-line flags, see `clangd --help`.
 local flags = {
 	"--background-index",
 	"--fallback-style=Google",
@@ -12,6 +10,7 @@ local flags = {
 	"--offset-encoding=utf-16",
 	"--header-insertion=never",
 }
+-- Optional machine-specific flags.
 local ok, project_config = pcall(require, "rhel.clangd_wrl")
 if ok then
 	flags = vim.tbl_deep_extend("keep", project_config, flags)

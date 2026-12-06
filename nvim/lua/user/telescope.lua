@@ -1,5 +1,5 @@
--- Paths telescope never lists (merged into its defaults in lua/plugins/editor.lua).
-local file_ignore_patterns = {
+-- Paths telescope never lists.
+return {
 	".git/",
 	"target/",
 	"docs/",
@@ -9,9 +9,6 @@ local file_ignore_patterns = {
 	"%.sqlite3",
 	"%.ipynb",
 	"node_modules/*",
-	-- "%.jpg",
-	-- "%.jpeg",
-	-- "%.png",
 	"%.svg",
 	"%.otf",
 	"%.ttf",
@@ -52,5 +49,3 @@ local file_ignore_patterns = {
 	"%.flac",
 	"%.tar.gz",
 }
-
-return file_ignore_patterns

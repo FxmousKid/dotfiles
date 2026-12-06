@@ -1,4 +1,3 @@
--- YAML schemas from SchemaStore (LunarVim's yamlls provider).
 return {
 	before_init = function(_, config)
 		config.settings = vim.tbl_deep_extend("force", config.settings or {}, {

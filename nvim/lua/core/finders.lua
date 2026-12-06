@@ -1,4 +1,3 @@
--- <Space>f: git files when in a repo, otherwise all files (LunarVim's finder).
 local M = {}
 
 function M.find_project_files(opts)

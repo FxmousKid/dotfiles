@@ -1,5 +1,4 @@
 local common = require("keymaps.common")
-local leader = common.personal_leader
 
 local function qf_close_if_open()
 	for _, w in ipairs(vim.fn.getwininfo()) do
@@ -38,30 +37,20 @@ local function next_reviewed_qf_diff()
 	end
 end
 
-vim.keymap.set("n", leader .. "s", function()
+vim.keymap.set("n", "\\s", function()
 	vim.cmd.update()
 	pcall(vim.cmd.cnext)
 	qf_close_if_open()
 end, { silent = true, desc = "Update, cnext, hide quickfix" })
 
-vim.keymap.set("n", leader .. "x", function()
+vim.keymap.set("n", "\\x", function()
 	vim.cmd.write()
 	vim.cmd.bdelete()
 	pcall(vim.cmd.cnext)
 	qf_close_if_open()
 end, { silent = true, desc = "Write, bdelete, cnext, hide quickfix" })
 
-vim.keymap.set("n", leader .. "gd", "<cmd>DiffBase<cr>",
-	{ silent = true, noremap = true, desc = "Diff against base commit" })
-vim.keymap.set("n", leader .. "gg", next_reviewed_qf_diff,
-	{ silent = true, noremap = true, desc = "Next reviewed quickfix diff" })
+vim.keymap.set("n", "\\gd", "<cmd>DiffBase<cr>", { silent = true, desc = "Diff against base commit" })
+vim.keymap.set("n", "\\gg", next_reviewed_qf_diff, { silent = true, desc = "Next reviewed quickfix diff" })
 
-common.which_key_register({
-	g = {
-		name = "Git / Diff",
-		d = { "<cmd>DiffBase<cr>", "Diff against base commit" },
-		g = { next_reviewed_qf_diff, "Next reviewed quickfix diff" },
-	},
-	s = { "Update, cnext, hide quickfix" },
-	x = { "Write, bdelete, cnext, hide quickfix" },
-}, { mode = "n", prefix = leader })
+common.which_key_add({ { "\\g", group = "Git / Diff" } })

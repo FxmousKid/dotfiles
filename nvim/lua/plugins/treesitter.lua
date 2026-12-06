@@ -1,17 +1,12 @@
--- Treesitter on nvim-treesitter's `main` branch (the old `master` branch
--- LunarVim pinned errors on Neovim 0.11+). Highlighting and indentation now
--- come from Neovim itself; the plugin installs parsers and ships queries.
--- Like LunarVim (auto_install = true), a missing parser is installed the first
--- time you open that filetype.
 local ensure = { "comment", "markdown_inline", "regex", "c", "cpp", "lua", "bash" }
-local no_highlight = { latex = true } -- LunarVim: vimtex highlights LaTeX
+local no_highlight = { latex = true } -- vimtex highlights LaTeX
 local no_indent = { yaml = true, python = true }
 
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
 		branch = "main",
-		lazy = false, -- `main` must not be lazy-loaded; it only sets up queries
+		lazy = false, -- the main branch does not support lazy-loading
 		build = ":TSUpdate",
 		config = function()
 			local ts = require("nvim-treesitter")

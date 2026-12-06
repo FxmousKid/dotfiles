@@ -1,20 +1,10 @@
--- LSP on Neovim's built-in client (0.11+), replacing LunarVim's lsp manager.
---
--- * Server settings live in after/lsp/<server>.lua (Neovim reads them natively; after/ so
--- they override the defaults nvim-lspconfig ships in its own lsp/).
--- * Servers installed with Mason start automatically (mason-lspconfig's
---   automatic_enable, see lua/plugins/lsp.lua), like LunarVim did.
--- * What LunarVim's common_on_attach did is done here, once, on LspAttach:
---   buffer keymaps, omnifunc/formatexpr, code lenses, breadcrumbs.
+-- Server settings live in after/lsp/<server>.lua (after/ so they override nvim-lspconfig's lsp/).
 local M = {}
 
--- Servers you configure yourself (after/lsp/*.lua). Mason's automatic enabling
--- skips them, plus the ones LunarVim never auto-started.
+-- Enabled by M.enable(); mason-lspconfig's automatic_enable skips these and never_auto.
 M.manual = { "clangd", "pyright", "lua_ls", "bashls", "kotlin_language_server" }
 M.never_auto = {
-	-- yours
 	"ruff", "ruff_lsp", "jdtls", -- jdtls is started by nvim-jdtls (ftplugin/java.lua)
-	-- LunarVim's skipped_servers (lsp/config.lua)
 	"angularls", "ansiblels", "antlersls", "ast_grep", "azure_pipelines_ls", "basedpyright", "biome", "ccls",
 	"cssmodules_ls", "custom_elements_ls", "denols", "docker_compose_language_service", "dprint", "elp", "ember",
 	"emmet_language_server", "emmet_ls", "eslint", "eslintls", "fennel_language_server", "gitlab_ci_ls", "glint",
@@ -36,14 +26,9 @@ function M.capabilities()
 	return caps
 end
 
--- LunarVim's format: LSP formatting (it had no none-ls sources configured).
-function M.format(opts)
-	return vim.lsp.buf.format(opts or {})
-end
-
 local function buffer_keymaps(bufnr)
 	local map = function(lhs, rhs, desc)
-		vim.keymap.set("n", lhs, rhs, { buffer = bufnr, desc = desc, noremap = true, silent = true })
+		vim.keymap.set("n", lhs, rhs, { buffer = bufnr, desc = desc, silent = true })
 	end
 	map("K", function() vim.lsp.buf.hover({ border = "rounded" }) end, "Show hover")
 	map("gd", vim.lsp.buf.definition, "Goto definition")
@@ -67,8 +52,6 @@ local function on_attach(client, bufnr)
 	vim.bo[bufnr].formatexpr = "v:lua.vim.lsp.formatexpr(#{timeout_ms:500})"
 
 	if client:supports_method("textDocument/codeLens") then
-		-- 0.12 keeps code lenses up to date itself (LunarVim refreshed them on
-		-- BufEnter/InsertLeave with the now-deprecated codelens.refresh).
 		vim.lsp.codelens.enable(true, { bufnr = bufnr })
 	end
 
@@ -81,8 +64,7 @@ local function on_attach(client, bufnr)
 end
 
 function M.setup()
-	-- Neovim 0.11+ maps grn/gra/grr/gri/grt/gO globally. LunarVim's buffer "gr"
-	-- (references) would then wait 'timeoutlen' for a second key; remove them.
+	-- The global gr* defaults would make the buffer-local "gr" wait for 'timeoutlen'.
 	for _, lhs in ipairs({ "grn", "gra", "grr", "gri", "grt", "grx" }) do
 		pcall(vim.keymap.del, "n", lhs)
 		pcall(vim.keymap.del, "x", lhs)
@@ -99,9 +81,6 @@ function M.setup()
 	})
 end
 
--- Called from the nvim-lspconfig spec when the first file opens (LunarVim's
--- "User FileOpened"), after the completion plugin is loaded, so servers get
--- its capabilities. vim.lsp.enable also attaches to buffers already open.
 function M.enable()
 	vim.lsp.config("*", { capabilities = M.capabilities() })
 	vim.lsp.enable(M.manual)

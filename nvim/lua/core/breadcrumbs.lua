@@ -1,11 +1,10 @@
--- LunarVim's winbar: file icon + name, then nvim-navic's code location.
+-- Winbar: file icon and name, then nvim-navic's code location.
 local icons = require("core.icons")
 local M = {}
 
-M.exclude = {
-	"help", "startify", "dashboard", "lazy", "neo-tree", "neogitstatus", "NvimTree", "Trouble", "alpha",
-	"Outline", "spectre_panel", "toggleterm", "DressingSelect", "Jaq", "harpoon", "dap-repl", "dap-terminal",
-	"dapui_console", "dapui_hover", "lab", "notify", "noice", "neotest-summary", "",
+local exclude = {
+	"help", "lazy", "NvimTree", "alpha", "toggleterm", "dap-repl", "dap-terminal", "dapui_console", "dapui_hover",
+	"notify", "noice", "",
 }
 
 local function isempty(s) return s == nil or s == "" end
@@ -27,7 +26,7 @@ local function get_filename()
 	local special = { dapui_breakpoints = icons.ui.Bug, dapui_stacks = icons.ui.Stacks, dapui_scopes = icons.ui.Scopes, dapui_watches = icons.ui.Watches }
 	file_icon = special[vim.bo.filetype] or file_icon
 	vim.api.nvim_set_hl(0, "Winbar", { fg = vim.api.nvim_get_hl(0, { name = "Normal", link = false }).fg })
-	return " " .. "%#" .. hl_group .. "#" .. file_icon .. "%*" .. " " .. "%#Winbar#" .. filename .. "%*"
+	return " %#" .. hl_group .. "#" .. file_icon .. "%* %#Winbar#" .. filename .. "%*"
 end
 
 local function get_location()
@@ -43,7 +42,7 @@ local function get_location()
 end
 
 function M.get_winbar()
-	if not M.active or vim.tbl_contains(M.exclude, vim.bo.filetype) then
+	if not M.active or vim.tbl_contains(exclude, vim.bo.filetype) then
 		return
 	end
 	local value = get_filename()
@@ -74,8 +73,6 @@ function M.setup()
 		icons = kinds,
 		highlight = true,
 		separator = " " .. icons.ui.ChevronRight .. " ",
-		depth_limit = 0,
-		depth_limit_indicator = "..",
 	})
 	vim.api.nvim_create_autocmd(
 		{ "CursorHoldI", "CursorHold", "BufWinEnter", "BufFilePost", "InsertEnter", "BufWritePost", "TabClosed", "TabEnter" },

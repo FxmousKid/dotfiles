@@ -1,7 +1,5 @@
--- DOXFILE
 local ls  = require("luasnip")
 local s   = ls.snippet
-local t   = ls.text_node
 local i   = ls.insert_node
 local c   = ls.choice_node
 local f   = ls.function_node
@@ -21,6 +19,7 @@ local function git_ver()
   return (v ~= "" and v) or "0.1"
 end
 
+-- DOXFILE
 ls.add_snippets("all", {
   s("doxfile", fmt([[
 /**
@@ -36,7 +35,7 @@ ls.add_snippets("all", {
  *  {}
  */
 ]], {
-    f(function(_, snip) return vim.fn.expand("%:t") end),               -- filename
+    f(function() return vim.fn.expand("%:t") end),
     i(1, "One-sentence purpose of this file."),
     c(2, { i(nil, "icmp"), i(nil, "net"), i(nil, "cli"), i(nil, "stats"), i(nil, "core") }),
     f(git_user), f(today), f(git_ver),

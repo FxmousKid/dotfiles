@@ -1,4 +1,3 @@
--- LunarVim's alpha dashboard: its logo, buttons and footer.
 local icons = require("core.icons")
 local M = {}
 
@@ -25,7 +24,7 @@ local banner = {
   "                ⠈⠉⠙⠛⠻⠿⠿⠿⠿⠿⠿⠟⠛⠋⠉⠁                ",
 }
 
-M.banner_small = {
+local banner_small = {
   "  ⢀⣀                                                ⣰⣶   ⢀⣤⣄             ",
   "  ⢸⣿                                          ⣀⡀   ⣰⣿⠏   ⠘⠿⠟             ",
   "  ⣿⡟      ⣤⡄   ⣠⣤  ⢠⣤⣀⣤⣤⣤⡀   ⢀⣤⣤⣤⣤⡀   ⢠⣤⢀⣤⣤⣄  ⣿⣿  ⢰⣿⠏  ⣶⣶⣶⣶⡦   ⢠⣶⣦⣴⣦⣠⣴⣦⡀ ",
@@ -36,8 +35,7 @@ M.banner_small = {
 }
 
 local function center(lines)
-	-- alpha centers each line on its own; pad to equal width like LunarVim's
-	-- text.align_center so the footer lines line up.
+	-- alpha centers each line on its own; pad to a common width to keep them aligned.
 	local width = 0
 	for _, l in ipairs(lines) do
 		width = math.max(width, vim.fn.strdisplaywidth(l))
@@ -57,7 +55,7 @@ function M.config()
 			return vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "alpha"
 		end, vim.api.nvim_list_wins())
 		if #alpha_wins > 0 and vim.api.nvim_win_get_height(alpha_wins[#alpha_wins]) < 36 then
-			return M.banner_small
+			return banner_small
 		end
 		return banner
 	end
@@ -75,20 +73,14 @@ function M.config()
 	section.buttons.val = {}
 	for _, e in ipairs(entries) do
 		local b = theme.button(e[1], e[2], e[3])
-		b.on_press = function()
-			local key = vim.api.nvim_replace_termcodes(e[1]:gsub("%s", ""):gsub("SPC", "<leader>"), true, false, true)
-			vim.api.nvim_feedkeys(key, "normal", false)
-		end
-		b.opts = vim.tbl_extend("force", b.opts, { hl_shortcut = "Include" })
+		b.on_press = function() vim.api.nvim_feedkeys(e[1], "normal", false) end
+		b.opts.hl_shortcut = "Include"
 		table.insert(section.buttons.val, b)
 	end
-	section.buttons.opts = { hl_shortcut = "Include", spacing = 1 }
 
 	local version = vim.version()
 	section.footer.val = center({ "", "neovim.io", string.format("v%d.%d.%d", version.major, version.minor, version.patch) })
-	section.footer.opts = { position = "center", hl = "Number" }
 
-	theme.config.opts = vim.tbl_extend("force", theme.config.opts, { autostart = true })
 	return theme.config
 end
 

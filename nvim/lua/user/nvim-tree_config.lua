@@ -1,9 +1,7 @@
--- Floating, centered nvim-tree that hides dotfiles (merged into LunarVim's
--- nvim-tree settings in lua/plugins/editor.lua).
-local HEIGHT_RATIO = 0.8 -- You can change this
-local WIDTH_RATIO = 0.5  -- You can change this too
+-- Floating, centered nvim-tree that hides dotfiles.
+local HEIGHT_RATIO = 0.8
+local WIDTH_RATIO = 0.5
 
--- ADD A FLOATING WINDOW FOR nvim-tree
 local view = {
 	float = {
 		enable = true,
@@ -32,9 +30,4 @@ local view = {
 	end,
 }
 
-
-local filters = {
-	dotfiles = true,
-}
-
-return { view = view, filters = filters }
+return { view = view, filters = { dotfiles = true } }

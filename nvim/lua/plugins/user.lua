@@ -1,26 +1,13 @@
--- Your extra plugins (was lvim/lua/plugins.lua), unchanged apart from the
--- entries LunarVim-specific code needed. Each loads on its command, filetype or
--- first use and runs its lua/user/<name>.lua setup then.
 return {
-	-- Loading Copilot only when editing begins keeps non-interactive install and
-	-- smoke runs from spawning its authenticated language server.
 	{ "github/copilot.vim", event = "InsertEnter" },
-	-- Fedora 44's GCC 15 rejects the older bundled Oniguruma C signatures.
-	-- Clang builds the same native module cleanly and is an installer dependency.
-	-- Lazy-loading below: each plugin loads on its command, filetype or first
-	-- use, and runs its lua/user/<name>.lua setup then (it used to load at
-	-- startup through a LazyDone hook: ~75 ms of every launch).
 	{
 		"fxmouskid/codesnap.nvim",
+		-- GCC 15 rejects the bundled Oniguruma's C signatures.
 		build = "CC=clang make build_generator",
 		cmd = { "CodeSnap", "CodeSnapSave", "CodeSnapASCII", "CodeSnapHighlight", "CodeSnapHighlightSave" },
 		config = function() require("user.codesnap") end,
 	},
-	{
-		"p00f/clangd_extensions.nvim",
-		ft = { "c", "cpp", "objc", "objcpp", "cuda" },
-		config = function() require("user.clangd_extensions") end,
-	},
+	{ "p00f/clangd_extensions.nvim", ft = { "c", "cpp", "objc", "objcpp", "cuda" } },
 	{ "mg979/vim-visual-multi" },
 	{
 		"windwp/nvim-ts-autotag",
@@ -32,14 +19,10 @@ return {
 		"danymat/neogen",
 		cmd = "Neogen",
 		config = function() require("user.neogen") end,
-		-- Uncomment next line if you want to follow only stable versions
-		-- version = "*"
 	},
-
 
 	{
 		"nosduco/remote-sshfs.nvim",
-		-- Parsing the ssh configs took ~27 ms of every startup.
 		cmd = { "RemoteSSHFSConnect", "RemoteSSHFSDisconnect", "RemoteSSHFSEdit",
 			"RemoteSSHFSFindFiles", "RemoteSSHFSLiveGrep", "RemoteSSHFSReload" },
 		dependencies = {
@@ -52,12 +35,7 @@ return {
 	{
 		"FabijanZulj/blame.nvim",
 		cmd = "BlameToggle",
-		config = function()
-			require('blame').setup {}
-		end,
-		opts = {
-			blame_options = { '-w' },
-		},
+		opts = {},
 	},
 
 	{
@@ -70,15 +48,10 @@ return {
 		lazy = false,
 		init = function()
 			vim.g.tex_flavor = "latex"
-			-- vim.g.vimtex_view_method = "zathura"
-			-- vim.g.vimtex_view_method = "general"
-			-- vim.g.vimtex_view_general_viewer = "zathura"
 			vim.g.vimtex_quickfix_mode = 0
-			vim.g.vimtex_view_general_options = "@pdf"
 			vim.g.vimtex_view_general_viewer = "open"
 			vim.g.vimtex_view_general_options = "-a Preview @pdf"
-			vim.g.vimtex_compiler_latexmk_engines = { ["_"] = "-lualatex"}
-			vim.g.vimtex_compiler_method = "latexmk"
+			vim.g.vimtex_compiler_latexmk_engines = { ["_"] = "-lualatex" }
 		end,
 	},
 
@@ -92,33 +65,20 @@ return {
 		"folke/todo-comments.nvim",
 		event = { "BufReadPost", "BufNewFile" },
 		dependencies = { "nvim-lua/plenary.nvim" },
-		opts = {
-			-- your configuration comes here
-			-- or leave it empty to use the default settings
-			-- refer to the configuration section below
-		}
+		opts = {},
 	},
-
 
 	{
 		"Diogo-ss/42-header.nvim",
 		lazy = false,
-		config = function()
-			local header = require("42header")
-			header.setup({
-				default_map = false, -- default mapping <F1> in normal mode
-				auto_update = true,
-			})
-		end,
+		config = function() require("42header").setup({ default_map = false }) end,
 	},
 
 	{
 		"folke/noice.nvim",
 		event = "VeryLazy",
 		opts = {
-			-- Neovim 0.12 tags messages that 0.10 left untyped (undo, :!cmd output,
-			-- quickfix, verbose); noice drops kinds it has no route for, so `u`
-			-- and `:!ls` showed nothing. Send them where 0.10 showed them.
+			-- Neovim 0.12 gives these messages kinds noice has no route for, so they would not show.
 			routes = {
 				{
 					view = "notify",
@@ -127,14 +87,6 @@ return {
 						kind = { "undo", "quickfix", "shell_cmd", "shell_out", "shell_err", "shell_ret", "verbose" },
 					},
 					opts = { replace = true, merge = true, title = "Messages" },
-				},
-			},
-			lsp = {
-				signature = {
-					auto_open = {
-						-- automaticall show signature help when typing a trigger character from the LSP
-						trigger = true,
-					},
 				},
 			},
 		},
@@ -146,8 +98,6 @@ return {
 	{
 		"OXY2DEV/markview.nvim",
 		lazy = false,
-		-- For `nvim-treesitter` users.
-		-- priority = 49,
 		opts = {
 			experimental = {
 				check_rtp_message = false
@@ -157,43 +107,18 @@ return {
 
 	{
 		"leath-dub/snipe.nvim",
-
-		-- Apparent fix for issue #8 i posted
 		branch = "snipe2",
-
 		keys = {
 			{";;", function () require("snipe").open_buffer_menu() end, desc = "Open Snipe buffer menu"}
 		},
-		opts = {},
-		config = function()
-			local snipe = require("snipe")
-			snipe.setup({
-				hints = {
-					-- Charaters to use for hints
-					-- make sure they don't collide with the navigation keymaps
-					-- If you remove `j` and `k` from below, you can navigate in the plugin
-					-- dictionary = "sadflewcmpghio",
-					dictionary = "asdfghl;wertyuiop",
-				},
-				navigate = {
-					-- In case you changed your mind, provide a keybind that lets you
-					-- cancel the snipe and close the window.
-					-- cancel_snipe = "<esc>",
-					cancel_snipe = "q",
-
-					-- Remove "j" and "k" from your dictionary to navigate easier to delete
-					-- Close the buffer under the cursor
-					-- NOTE: Make sure you don't use the character below on your dictionary
-					-- close_buffer = "d",
-				},
-				-- Define the way buffers are sorted by default
-				-- Can be any of "default" (sort buffers by their number) or "last" (sort buffers by last accessed)
-				-- If you choose "last", it will be modifying sorting the boffers by last
-				-- accessed, so the "a" will always be assigned to your latest accessed
-				-- buffer
-				-- If you want the letters not to change, leave the sorting at default
-				sort = "default",
-			})
-		end,
+		opts = {
+			hints = {
+				-- no j/k: they move the cursor in the menu
+				dictionary = "asdfghl;wertyuiop",
+			},
+			navigate = {
+				cancel_snipe = "q",
+			},
+		},
 	},
 }

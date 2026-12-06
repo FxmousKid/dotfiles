@@ -1,4 +1,3 @@
--- Global base commit
 _G.git_base_commit = nil
 
 local function git_set_base(commit)
@@ -10,7 +9,6 @@ local function git_set_base(commit)
 
   _G.git_base_commit = commit
 
-  -- List files changed between commit and HEAD
   local cmd = string.format(
     "git -C %s diff --name-only %s HEAD",
     vim.fn.shellescape(root),
@@ -43,8 +41,6 @@ vim.api.nvim_create_user_command("GitSetBase", function(opts)
   git_set_base(opts.args)
 end, { nargs = 1 })
 
-
-
 local function diff_against_base()
   local commit = _G.git_base_commit
   if not commit then
@@ -58,44 +54,36 @@ local function diff_against_base()
     return
   end
 
-  -- Save the current window as the LEFT (real file)
   local left_win = vim.api.nvim_get_current_win()
   local left_buf = vim.api.nvim_get_current_buf()
 
-  -- Find repo root
   local root = vim.fn.systemlist("git rev-parse --show-toplevel")[1]
   if not root or root == "" then
     print("Not inside a git repository")
     return
   end
 
-  -- Path relative to repo root for git show
   local relpath
   if filepath:sub(1, #root) == root then
-    relpath = filepath:sub(#root + 2) -- strip "/root/"
+    relpath = filepath:sub(#root + 2)
   else
     relpath = vim.fn.fnamemodify(filepath, ":.")
   end
 
-  -- Create right split for old version
   vim.cmd("vsplit")
   local right_win = vim.api.nvim_get_current_win()
   vim.cmd("enew")
   local right_buf = vim.api.nvim_get_current_buf()
 
-  -- Make right buffer scratch-like
   vim.bo[right_buf].buftype  = "nofile"
   vim.bo[right_buf].bufhidden = "wipe"
   vim.bo[right_buf].swapfile = false
-  vim.bo[right_buf].modifiable = true
-  vim.bo[right_buf].buflisted = false    -- 👈 hide from :ls / bufferline
+  vim.bo[right_buf].buflisted = false
 
-  -- Give it a nicer name instead of [No Name] (optional)
   local short_commit = commit:sub(1, 7)
   local scratch_name = string.format("%s (%s)", relpath, short_commit)
   vim.api.nvim_buf_set_name(right_buf, scratch_name)
 
-  -- Get file contents from the commit
   local show_cmd = string.format("git show %s:%s", commit, relpath)
   local lines = vim.fn.systemlist(show_cmd)
 
@@ -107,7 +95,6 @@ local function diff_against_base()
 
   vim.bo[right_buf].modifiable = false
   vim.bo[right_buf].filetype = vim.bo[left_buf].filetype
-  -- Turn OFF any old diffs just in these two windows
   for _, win in ipairs({ left_win, right_win }) do
     if vim.api.nvim_win_is_valid(win) then
       vim.api.nvim_set_current_win(win)
@@ -115,7 +102,6 @@ local function diff_against_base()
     end
   end
 
-  -- Enable diff only for left & right
   for _, win in ipairs({ left_win, right_win }) do
     if vim.api.nvim_win_is_valid(win) then
       vim.api.nvim_set_current_win(win)
@@ -123,7 +109,6 @@ local function diff_against_base()
     end
   end
 
-  -- Optional: return cursor to left window
   if vim.api.nvim_win_is_valid(left_win) then
     vim.api.nvim_set_current_win(left_win)
   end
@@ -132,4 +117,3 @@ end
 vim.api.nvim_create_user_command("DiffBase", function()
   diff_against_base()
 end, {})
-
