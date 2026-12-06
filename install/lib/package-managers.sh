@@ -1,17 +1,11 @@
 #!/bin/sh
-# Package-manager adapters sourced by install/install-tools.sh.
-#
-# These functions intentionally contain only distro/package-manager mechanics.
-# Tool names and sources belong in manifests/tools.sh; selection, custom
-# installers and final verification belong in install-tools.sh.
+# Package-manager adapters sourced by install-tools.sh. Failures only warn: the verify pass flags them.
 
 install_brew_package() {
-  key=$1
-  package=$2
-  say "  ${GRN}[brew]${RST}   $key ($package)"
+  say "  ${GRN}[brew]${RST}   $1 ($2)"
   [ "$DRY" -eq 1 ] && return 0
-  brew install "$package" \
-    || say "  ${YLW}($key brew install failed — verify below will flag it)${RST}"
+  brew install "$2" \
+    || say "  ${YLW}($1 brew install failed — verify below will flag it)${RST}"
 }
 
 ensure_dnf_copr() {
@@ -20,43 +14,47 @@ ensure_dnf_copr() {
     say "  ${DIM}(would install DNF COPR support if missing)${RST}"
     return 0
   fi
-
   say "  ${GRN}[dnf]${RST}    COPR command support ${DIM}(sudo)${RST}"
-  # DNF4 exposes COPR through dnf-plugins-core. DNF5 distributions can package
-  # it separately as dnf5-plugins. Try the long-established package first and
-  # verify the command instead of inferring support from the DNF version.
+  # DNF4 ships COPR in dnf-plugins-core, DNF5 in dnf5-plugins.
   sudo dnf install -y dnf-plugins-core >/dev/null 2>&1 \
     || sudo dnf install -y dnf5-plugins >/dev/null 2>&1 \
     || return 1
   dnf copr --help >/dev/null 2>&1
 }
 
+# $1: key, $2: package, $3: optional COPR repo.
 install_dnf_package() {
-  key=$1
-  package=$2
-  copr_repo=$3
-
-  if [ -n "$copr_repo" ]; then
+  if [ -n "$3" ]; then
     if ! ensure_dnf_copr; then
-      say "  ${YLW}($key needs COPR $copr_repo, but DNF COPR support is unavailable — verify below will flag it)${RST}"
+      say "  ${YLW}($1 needs COPR $3, but DNF COPR support is unavailable — verify below will flag it)${RST}"
       return 0
     fi
-    say "  ${GRN}[copr]${RST}   enable $copr_repo ${DIM}(sudo)${RST}"
-    [ "$DRY" -eq 1 ] || sudo dnf copr enable -y "$copr_repo" \
-      || say "  ${YLW}($key COPR enable failed — verify below will flag it)${RST}"
+    say "  ${GRN}[copr]${RST}   enable $3 ${DIM}(sudo)${RST}"
+    [ "$DRY" -eq 1 ] || sudo dnf copr enable -y "$3" \
+      || say "  ${YLW}($1 COPR enable failed — verify below will flag it)${RST}"
   fi
-
-  say "  ${GRN}[dnf]${RST}    $key ($package) ${DIM}(sudo)${RST}"
-  [ "$DRY" -eq 1 ] || sudo dnf install -y "$package" \
-    || say "  ${YLW}($key dnf install failed — verify below will flag it)${RST}"
+  say "  ${GRN}[dnf]${RST}    $1 ($2) ${DIM}(sudo)${RST}"
+  [ "$DRY" -eq 1 ] || sudo dnf install -y "$2" \
+    || say "  ${YLW}($1 dnf install failed — verify below will flag it)${RST}"
 }
 
 install_apt_package() {
-  key=$1
-  package=$2
-  say "  ${GRN}[apt]${RST}    $key ($package) ${DIM}(sudo)${RST}"
+  say "  ${GRN}[apt]${RST}    $1 ($2) ${DIM}(sudo)${RST}"
   [ "$DRY" -eq 1 ] && return 0
   sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
-    apt-get -o Dpkg::Use-Pty=0 install -y "$package" \
-    || say "  ${YLW}($key apt install failed — verify below will flag it)${RST}"
+    apt-get -o Dpkg::Use-Pty=0 install -y "$2" \
+    || say "  ${YLW}($1 apt install failed — verify below will flag it)${RST}"
+}
+
+# $1: key, $2: GitHub repo, $3: extra --asset filters, $4: optional file inside the archive.
+install_eget_package() {
+  key=$1 repo=$2 filters=$3 file=$4
+  ensure_eget || { say "  ${YLW}[skip]   $key (no eget)${RST}"; return 0; }
+  say "  ${GRN}[eget]${RST}   $key ($repo -> $LOCAL_BIN)"
+  [ "$DRY" -eq 1 ] && return 0
+  # shellcheck disable=SC2086  # flag lists
+  set -- $EGET_FILTER $filters
+  [ -z "$file" ] || set -- "$@" --file "$file"
+  run_eget "$@" "$repo" --to "$LOCAL_BIN" \
+    || say "  ${YLW}($key eget failed — verify below will flag it)${RST}"
 }

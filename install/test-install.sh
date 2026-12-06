@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# Claim-by-claim post-install smoke test. Run after install-tools.sh and
-# install.sh; it is read-only apart from short-lived tmux server state.
+# Post-install smoke test of links, commands and editors. Read-only apart from a throwaway tmux server.
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 export PATH="$HOME/.local/bin:$HOME/Releases/nvim/nvim-bin:$PATH"
-# SSH/cloud-init runners often omit TERM. Give terminal-aware startup hooks and
-# CLI config validators a conservative value so a headless smoke run is quiet.
+# SSH/cloud-init runners often leave TERM unset.
 export TERM="${TERM:-xterm-256color}"
 
 if [[ -d "$HOME/.nvm/versions/node" ]]; then

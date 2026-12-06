@@ -1,7 +1,4 @@
--- Headless smoke test for one LunarVim LSP client.
--- Usage:
---   DOTFILES_EXPECT_LSP=clangd lvim --headless file.c \
---     -c "lua dofile('install/lvim-lsp-smoke.lua')"
+-- Waits for the LSP client named in $DOTFILES_EXPECT_LSP to attach; driven by test-lvim-lsps.sh.
 
 local expected = vim.env.DOTFILES_EXPECT_LSP
 

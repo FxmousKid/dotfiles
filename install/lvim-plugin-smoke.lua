@@ -1,5 +1,4 @@
--- Verify that Lazy finished installing the complete configured plugin graph and
--- that CodeSnap's platform-specific native generator can actually be loaded.
+-- Checks every configured plugin is installed and CodeSnap's native generator loads.
 
 local config = require("lazy.core.config")
 local missing = {}

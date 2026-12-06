@@ -1,18 +1,15 @@
 #!/usr/bin/env bash
-# Open representative files and prove that every configured LunarVim LSP
-# client attaches to its buffer. Runs sequentially to keep memory bounded.
+# Check that every configured LunarVim LSP client attaches to a sample file, one at a time.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 LVIM_BIN="${LVIM_BIN:-$HOME/.local/bin/lvim}"
 SMOKE_LUA="$SCRIPT_DIR/lvim-lsp-smoke.lua"
-# LunarVim runs on its own Neovim 0.10.4 (see install-lvim.sh), ahead of the main one.
+# LunarVim runs on its own Neovim 0.10.4, ahead of the main one.
 export PATH="$HOME/Releases/nvim/v0.10.4/bin:$HOME/.local/bin:$HOME/Releases/nvim/nvim-bin:$PATH"
 export TERM="${TERM:-xterm-256color}"
 
-# Mason's npm-backed servers use /usr/bin/env node.  nvm normally adds Node
-# only to interactive shell startup, so expose its newest installation when
-# this harness runs from CI, cloud-init, or an SSH command.
+# Mason's npm-backed servers need node, which nvm only puts on PATH in interactive shells.
 if [[ -d "$HOME/.nvm/versions/node" ]]; then
   node_bin="$(find "$HOME/.nvm/versions/node" -mindepth 2 -maxdepth 2 -type d -name bin | sort | tail -1)"
   [[ -z "$node_bin" ]] || export PATH="$node_bin:$PATH"

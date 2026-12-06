@@ -1,29 +1,11 @@
 #!/bin/sh
-# shellcheck disable=SC2034  # Values are consumed by the sourcing orchestrator.
-# Tool manifest sourced by install/install-tools.sh.
-#
-# This is the main file to edit when adding a program or changing where it
-# comes from. Keep one row per tool and leave unsupported methods empty.
-#
-# Fields:
-#   bin | brew | dnf | copr | apt | gh_repo | custom_fn | eget_filters | eget_file
-#
-# Resolution order is implemented by install-tools.sh:
-#   present -> custom -> brew -> dnf (+ optional COPR) -> apt -> GitHub/eget
-#
-# Notes:
-# - `bin` is the command verified after installation.
-# - `copr` is enabled only when DNF is selected for that row.
-# - `eget_filters` is a space-separated list of eget --asset filters.
-# - `eget_file` selects one executable from an archive with several files.
-# - `@bob` is resolved to an exact OS/architecture archive by the orchestrator.
-# - Leave apt empty when its package exposes a different command name. Debian's
-#   fd-find provides `fdfind`, for example, so fd deliberately uses eget there.
+# shellcheck disable=SC2034
+# Tool manifest sourced by install-tools.sh; one row per tool (format: install/README.md).
+# Fields: bin | brew | dnf | copr | apt | gh_repo | custom_fn | eget_filters | eget_file
+# Leave apt empty when the package installs a different command name (fd-find -> fdfind).
 
 NVIM_DEFAULT='v0.12.7'
 DEFAULT_OFF=' glow '
-# SDKMAN owns JDK installations on every platform. Keep the distribution and
-# exact Java 21 patch level here so changing it remains a one-line edit.
 JAVA_SDKMAN_VERSION='21.0.12-tem'
 SDKMAN_INSTALL_URL='https://get.sdkman.io?ci=true&rcupdate=false'
 

@@ -1,11 +1,10 @@
 #!/bin/sh
-# Fast, network-free contract checks for the editable tool manifest.
+# Network-free checks for manifests/tools.sh.
 set -eu
 
 SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 MANIFEST="$SCRIPT_DIR/manifests/tools.sh"
 
-# Resolved relative to this script at runtime.
 # shellcheck disable=SC1090
 . "$MANIFEST"
 

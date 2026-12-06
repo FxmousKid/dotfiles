@@ -1,7 +1,5 @@
--- Install the language servers explicitly configured by this repository.
--- LunarVim's own automatic installer races Mason's first registry refresh, so
--- config.lua disables that path and this script performs one synchronous,
--- bounded install after Lazy has finished setting up the editor.
+-- Installs and verifies the configured Mason servers synchronously. lvim's config disables
+-- LunarVim's automatic installer, which races Mason's first registry refresh.
 
 local package_names = {
   "pyright",
