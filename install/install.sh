@@ -1,91 +1,96 @@
 #!/bin/sh
-# Symlink these dotfiles into place. See install/README.md.
+# Link these dotfiles and install the tools they need. See install/README.md.
 set -eu
 
 DOTFILES="$(cd "$(dirname "$0")/.." && pwd)"
+INSTALL_DIR="$DOTFILES/install"
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 TS="$(date +%Y%m%d-%H%M%S)"
 DRY=0
 ASSUME_YES=0
+FORCE_GUI=0
+PRESET=''
+WITH=''
+WITHOUT=''
 
-. "$DOTFILES/install/lib/ui.sh"
+. "$INSTALL_DIR/lib/ui.sh"
+. "$INSTALL_DIR/lib/probe.sh"
+. "$INSTALL_DIR/lib/bootstrap.sh"
+# shellcheck disable=SC1090
+. "${INSTALL_TOOLS_MANIFEST:-$INSTALL_DIR/manifests/tools.sh}"
+. "$INSTALL_DIR/lib/tools.sh"
 
-case "$(uname)" in
-  Darwin) OSKEY=darwin ;;
-  Linux)  OSKEY=linux ;;
-  *)      OSKEY=other ;;
-esac
-
-# key|default(on/off)|platform(all/darwin/linux)|label; links are in do_links().
+# key|tier|kind|os|tools|label. Tiers: core (zsh-nvim), cli, all (everything), - (custom only).
 REGISTRY="
-zsh|on|all|shell config (.zshenv .zshrc .zprofile p10k)
-alacritty|on|all|terminal emulator
-zellij|on|all|terminal multiplexer
-nvim|on|all|Neovim (main editor)
-lvim|on|all|LunarVim (legacy, runs on Neovim 0.10.4)
-bob|on|all|nvim version manager
-atuin|on|all|shell history
-fastfetch|on|all|system fetch
-yazi|on|all|file manager
-lazygit|on|all|git TUI
-tmux|on|all|tmux
-bash|off|all|bash fallback configs
-karabiner|on|darwin|keyboard rules (Karabiner-Elements)
-xmodmap|off|linux|X11 key remap
-hyprland|off|linux|Wayland compositor
+zsh|core|cli|all|git curl zsh zap|zsh config, zap plugins, default shell
+atuin|core|cli|all|atuin|shell history
+nvim|core|cli|all|git curl cc make unzip rg fd fzf tree-sitter nvim|Neovim $NVIM_MIN (bob) + config
+fastfetch|cli|cli|all|fastfetch|system fetch
+zellij|cli|cli|all|zellij|terminal multiplexer
+tmux|cli|cli|all|tmux|terminal multiplexer
+yazi|cli|cli|all|yazi|file manager
+lazygit|cli|cli|all|lazygit|git TUI
+extras|cli|cli|all|eza delta glow tree gh ag cscope zip|eza delta glow tree gh ag cscope
+dev|cli|cli|all|cc cargo clang clangd unzip zip java node|cargo clang clangd java node
+lvim|all|cli|all|cc make unzip zip cargo node java lvim|LunarVim (legacy, Neovim 0.10.4)
+alacritty|all|gui|all|alacritty|terminal emulator
+karabiner|all|gui|darwin||keyboard rules (Karabiner-Elements)
+hyprland|all|gui|linux||Wayland compositor config
+xmodmap|-|gui|linux||X11 key remap
+bash|-|cli|all||bash fallback configs
 "
 
+PRESETS="zsh-nvim|zsh + Neovim, ready to edit (a couple of minutes)
+cli|zsh-nvim + terminal tools (zellij tmux yazi lazygit atuin …)
+everything|cli + GUI (alacritty, karabiner/hyprland) + LunarVim
+custom|choose components"
+
 usage() {
-  say "Usage: ./install/install.sh [-y] [-n] [-h]"
-  say "  -y   non-interactive: link this OS's default components"
-  say "  -n   dry run (print actions, make no changes)"
-  say "  -h   this help"
+  say "Usage: ./install/install.sh [--preset NAME] [--with K,..] [--without K,..] [--gui] [-y] [-n] [-h]"
+  say "  -p, --preset NAME   zsh-nvim | cli | everything | custom (default with -y: zsh-nvim)"
+  say "  --with K,..         add components or single tools"
+  say "  --without K,..      drop components or single tools"
+  say "  --gui               offer GUI components even when headless"
+  say "  -y                  no menus, no confirmation"
+  say "  -n                  dry run: print the plan, change nothing"
+  say "  -h                  this help"
+  say ""
+  say "components:"
+  rows | while IFS='|' read -r key tier kind _os _tools label; do
+    printf '  %-10s %-5s %-4s %s\n' "$key" "$tier" "$kind" "$label"
+  done
 }
 
-KEYS=""
-ENABLED=" "
-while IFS='|' read -r key def plat _label; do
-  [ -z "$key" ] && continue
-  [ "$plat" = all ] || [ "$plat" = "$OSKEY" ] || continue
-  KEYS="$KEYS $key"
-  [ "$def" = on ] && ENABLED="$ENABLED$key "
-done <<EOF
-$REGISTRY
-EOF
+rows() { printf '%s\n' "$REGISTRY" | grep -v '^$'; }
+field() { rows | awk -F'|' -v k="$1" -v f="$2" '$1 == k { print $f }'; }
+is_component() { [ -n "$(field "$1" 1)" ]; }
 
-label_of() {
-  while IFS='|' read -r key _def _plat label; do
-    [ "$key" = "$1" ] && { printf '%s' "$label"; return 0; }
-  done <<EOF
-$REGISTRY
-EOF
+# Components for this OS; GUI ones only with a display (or --gui).
+visible() {
+  rows | while IFS='|' read -r key _tier kind os _rest; do
+    [ "$os" = all ] || [ "$os" = "$OSKEY" ] || continue
+    [ "$kind" = gui ] && [ "$HEADLESS" = 1 ] && [ "$FORCE_GUI" = 0 ] && continue
+    printf '%s\n' "$key"
+  done
 }
 
 # Symlink $2 -> $1, moving anything real already there to $2.bak.<time>.
 link() {
   src="$1"; dest="$2"
-  if [ ! -e "$src" ]; then
-    say "  ${YLW}[miss]${RST}   $src ${DIM}(no source; skipped)${RST}"; return 0
-  fi
-  if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then
-    say "  ${DIM}[ok]     $dest${RST}"; return 0
-  fi
+  if [ ! -e "$src" ]; then say "  ${YLW}[miss]${RST}   $src ${DIM}(no source)${RST}"; return 0; fi
+  if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then say "  ${DIM}[ok]     $dest${RST}"; return 0; fi
   if [ "$DRY" -eq 1 ]; then
-    if   [ -L "$dest" ]; then say "  ${GRN}[relink]${RST} $dest ${DIM}(dry)${RST}"
-    elif [ -e "$dest" ]; then say "  ${YLW}[backup+link]${RST} $dest ${DIM}(dry)${RST}"
-    else                      say "  ${GRN}[link]${RST}   $dest ${DIM}(dry)${RST}"; fi
+    if [ -e "$dest" ] && [ ! -L "$dest" ]; then say "  ${YLW}[backup+link]${RST} $dest"
+    else say "  ${GRN}[link]${RST}   $dest"; fi
     return 0
   fi
   mkdir -p "$(dirname "$dest")"
-  if [ -L "$dest" ]; then
-    ln -sfn "$src" "$dest"; say "  ${GRN}[relink]${RST} $dest -> $src"
-  elif [ -e "$dest" ]; then
-    mv "$dest" "$dest.bak.$TS"; ln -sfn "$src" "$dest"
+  if [ -e "$dest" ] && [ ! -L "$dest" ]; then
+    mv "$dest" "$dest.bak.$TS"
     say "  ${YLW}[backup]${RST} $dest -> $dest.bak.$TS"
-    say "  ${GRN}[link]${RST}   $dest -> $src"
-  else
-    ln -sfn "$src" "$dest"; say "  ${GRN}[link]${RST}   $dest -> $src"
   fi
+  ln -sfn "$src" "$dest"
+  say "  ${GRN}[link]${RST}   $dest -> $src"
 }
 
 do_links() {
@@ -98,15 +103,10 @@ do_links() {
       link "$DOTFILES/zsh/zprofile" "$CONFIG/zsh/.zprofile"
       link "$DOTFILES/zsh/p10k.zsh" "$CONFIG/zsh/.p10k.zsh"
       link "$DOTFILES/zsh/hosts"    "$CONFIG/zsh/hosts" ;;
-    alacritty) link "$DOTFILES/alacritty" "$CONFIG/alacritty" ;;
-    zellij)    link "$DOTFILES/zellij"    "$CONFIG/zellij" ;;
-    lvim)      link "$DOTFILES/lvim"      "$CONFIG/lvim" ;;
-    nvim)      link "$DOTFILES/nvim"      "$CONFIG/nvim" ;;
-    bob)       link "$DOTFILES/bob"       "$CONFIG/bob" ;;
-    atuin)     link "$DOTFILES/atuin"     "$CONFIG/atuin" ;;
-    fastfetch) link "$DOTFILES/fastfetch" "$CONFIG/fastfetch" ;;
-    yazi)      link "$DOTFILES/yazi"      "$CONFIG/yazi" ;;
-    lazygit)   link "$DOTFILES/lazygit"   "$CONFIG/lazygit" ;;
+    nvim)
+      link "$DOTFILES/nvim" "$CONFIG/nvim"
+      link "$DOTFILES/bob"  "$CONFIG/bob" ;;
+    alacritty|zellij|lvim|atuin|fastfetch|yazi|lazygit) link "$DOTFILES/$1" "$CONFIG/$1" ;;
     tmux)      link "$DOTFILES/tmux/tmux.conf" "$HOME/.tmux.conf" ;;
     bash)
       link "$DOTFILES/bash/bashrc"       "$HOME/.bashrc"
@@ -126,9 +126,7 @@ seed_zellij_plugin_perms() {
   label="$1" wasm="$2" grants="$3" perm="$4"
   [ -e "$wasm" ] || return 0
   entry_count=0
-  if [ -f "$perm" ]; then
-    entry_count="$(grep -Fxc "\"$wasm\" {" "$perm" 2>/dev/null || true)"
-  fi
+  [ -f "$perm" ] && entry_count="$(grep -Fxc "\"$wasm\" {" "$perm" 2>/dev/null || true)"
   if [ "$entry_count" -eq 1 ]; then
     current_grants="$(awk -v wanted="\"$wasm\" {" '
       $0 == wanted { inside = 1; next }
@@ -136,21 +134,17 @@ seed_zellij_plugin_perms() {
       inside { print }
     ' "$perm")"
     if [ "$current_grants" = "$grants" ]; then
-      say "  ${DIM}[ok]     $label permissions already granted${RST}"; return 0
+      say "  ${DIM}[ok]     $label permissions already granted${RST}"
+    else
+      warn "$label has a custom permission entry; leaving it unchanged"
     fi
-    say "  ${YLW}[warn]${RST}   $label has a custom permission entry; leaving it unchanged"
     return 0
   fi
-  if [ "$entry_count" -gt 1 ]; then
-    say "  ${YLW}[warn]${RST}   $label has duplicate permission entries; leaving them unchanged"
-    return 0
-  fi
-  if [ "$DRY" -eq 1 ]; then
-    say "  ${GRN}[grant]${RST}  $label permissions ${DIM}(dry)${RST}"; return 0
-  fi
+  [ "$entry_count" -gt 1 ] && { warn "$label has duplicate permission entries; leaving them unchanged"; return 0; }
+  step grant "$label permissions -> $perm"
+  [ "$DRY" -eq 1 ] && return 0
   mkdir -p "$(dirname "$perm")"
   printf '"%s" {\n%s\n}\n' "$wasm" "$grants" >> "$perm"
-  say "  ${GRN}[grant]${RST}  $label permissions -> $perm"
 }
 
 seed_zellij_perms() {
@@ -158,132 +152,201 @@ seed_zellij_perms() {
     darwin) perm="$HOME/Library/Caches/org.Zellij-Contributors.Zellij/permissions.kdl" ;;
     *)      perm="${XDG_CACHE_HOME:-$HOME/.cache}/zellij/permissions.kdl" ;;
   esac
-  seed_zellij_plugin_perms \
-    "zjstatus" \
-    "$CONFIG/zellij/plugins/zjstatus.wasm" \
-    "    RunCommands
+  seed_zellij_plugin_perms zjstatus "$CONFIG/zellij/plugins/zjstatus.wasm" "    RunCommands
     ReadApplicationState
-    ChangeApplicationState" \
-    "$perm"
-  seed_zellij_plugin_perms \
-    "MultiView" \
-    "$CONFIG/zellij/plugins/multiview.wasm" \
-    "    ReadApplicationState
+    ChangeApplicationState" "$perm"
+  seed_zellij_plugin_perms MultiView "$CONFIG/zellij/plugins/multiview.wasm" "    ReadApplicationState
     ReadPaneContents
-    ChangeApplicationState" \
-    "$perm"
+    ChangeApplicationState" "$perm"
 }
 
 # Never fails: on any snag it prints the manual command instead.
 ensure_default_shell() {
-  case "${SHELL:-}" in
-    */zsh) say "  ${DIM}[ok]     default shell is already zsh ($SHELL)${RST}"; return 0 ;;
-  esac
-  if ! have zsh; then
-    say "  ${YLW}[skip]${RST}   zsh not on PATH — run install-tools.sh, then re-run"
-    return 0
-  fi
-  zshpath="$(command -v zsh)"
-  if [ "$DRY" -eq 1 ]; then
-    say "  ${GRN}[chsh]${RST}   would set default shell to $zshpath ${DIM}(dry)${RST}"
-    return 0
-  fi
-  if ! grep -qx "$zshpath" /etc/shells 2>/dev/null; then
-    if printf '%s\n' "$zshpath" | sudo tee -a /etc/shells >/dev/null; then
-      say "  ${GRN}[shells]${RST} added $zshpath to /etc/shells"
-    else
-      say "  ${YLW}[warn]${RST}   couldn't add $zshpath to /etc/shells — run manually:"
-      # say() expands backslashes once, so \\\\n prints a literal \n.
-      say "  ${YLW}       ${RST}  printf '%s\\\\n' \"$zshpath\" | sudo tee -a /etc/shells && chsh -s \"$zshpath\""
-      return 0
-    fi
-  fi
-  if ! [ -t 0 ]; then
-    say "  ${YLW}[skip]${RST}   no TTY for chsh — run manually: chsh -s \"$zshpath\""
-    return 0
-  fi
-  if chsh -s "$zshpath"; then
-    say "  ${GRN}[chsh]${RST}   default shell set to $zshpath — log out/in or run: exec zsh -l"
-  else
-    say "  ${YLW}[warn]${RST}   chsh failed — run manually: chsh -s \"$zshpath\""
-  fi
-}
-
-render() {
-  clear_screen
-  say "${BOLD}== choose what to symlink ==${RST}   ${DIM}os: $OSKEY${RST}"
-  say "${DIM}number = toggle    a = all    n = none    c = continue    q = quit${RST}"
-  say ""
-  i=0
-  for k in $KEYS; do
-    i=$((i + 1))
-    if is_enabled "$k"; then mark="${GRN}[x]${RST}"; else mark="${DIM}[ ]${RST}"; fi
-    printf "  %2d) %b %-10s ${DIM}%s${RST}\n" "$i" "$mark" "$k" "$(label_of "$k")"
+  user=$(id -un)
+  current=${SHELL:-}
+  have getent && current=$(getent passwd "$user" | cut -d: -f7)
+  case "$current" in */zsh) say "  ${DIM}[ok]     default shell is zsh${RST}"; return 0 ;; esac
+  have zsh || { warn "zsh is not installed; default shell unchanged"; return 0; }
+  zshpath=$(command -v zsh)
+  # shellcheck disable=SC2013  # paths have no spaces
+  for p in $(grep -x '/.*/zsh' /etc/shells 2>/dev/null); do
+    [ -x "$p" ] && { zshpath=$p; break; }
   done
-  say ""
+  step chsh "$user -> $zshpath"
+  [ "$DRY" -eq 1 ] && return 0
+  if [ "$SUDO" = none ]; then
+    warn "no sudo — run: chsh -s $zshpath"; return 0
+  fi
+  grep -qx "$zshpath" /etc/shells 2>/dev/null \
+    || printf '%s\n' "$zshpath" | as_root tee -a /etc/shells >/dev/null \
+    || { warn "couldn't add $zshpath to /etc/shells"; return 0; }
+  if [ -t 0 ] && have chsh; then chsh -s "$zshpath" && return 0
+  elif have chsh; then as_root chsh -s "$zshpath" "$user" >/dev/null 2>&1 && return 0
+  elif have usermod; then as_root usermod -s "$zshpath" "$user" && return 0
+  fi
+  # busybox (Alpine) has neither: `apk add shadow` provides chsh.
+  warn "default shell unchanged — run: chsh -s $zshpath"
 }
 
-confirm() {
-  say ""
-  say "${BOLD}== will symlink ==${RST}"
-  any=0
-  for k in $KEYS; do is_enabled "$k" && { say "  ${GRN}+${RST} $k"; any=1; }; done
-  [ "$any" -eq 0 ] && { say "${YLW}nothing selected — aborting.${RST}"; exit 0; }
-  proceed "aborted — nothing changed."
-}
-
-while getopts "ynh" opt; do
-  case "$opt" in
-    y) ASSUME_YES=1 ;;
-    n) DRY=1 ;;
-    h) usage; exit 0 ;;
-    *) usage; exit 1 ;;
+# --- arguments -----------------------------------------------------------------
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -p|--preset) PRESET=${2:?--preset needs a name}; shift ;;
+    --preset=*)  PRESET=${1#*=} ;;
+    --with)      WITH="$WITH ${2:?--with needs a list}"; shift ;;
+    --with=*)    WITH="$WITH ${1#*=}" ;;
+    --without)   WITHOUT="$WITHOUT ${2:?--without needs a list}"; shift ;;
+    --without=*) WITHOUT="$WITHOUT ${1#*=}" ;;
+    --gui)       FORCE_GUI=1 ;;
+    --yes)       ASSUME_YES=1 ;;
+    --dry-run)   DRY=1 ;;
+    --help)      usage; exit 0 ;;
+    -[ynh]*)
+      flags=${1#-}
+      while [ -n "$flags" ]; do
+        case "$flags" in
+          y*) ASSUME_YES=1 ;;
+          n*) DRY=1 ;;
+          h*) usage; exit 0 ;;
+          *)  usage; exit 1 ;;
+        esac
+        flags=${flags#?}
+      done ;;
+    *) say "${RED}unknown argument: $1${RST}"; usage; exit 1 ;;
   esac
+  shift
+done
+WITH=$(printf '%s' "$WITH" | tr ',' ' ')
+WITHOUT=$(printf '%s' "$WITHOUT" | tr ',' ' ')
+for k in $WITH $WITHOUT; do
+  is_component "$k" || is_tool "$k" || { say "${RED}unknown component or tool: $k${RST}"; exit 1; }
 done
 
-say "${DIM}dotfiles: $DOTFILES${RST}"
+trap raw_off EXIT
+trap 'exit 130' INT TERM
+probe
+VISIBLE=$(visible)
 
-if ! have zsh; then
-  say "${YLW}${BOLD}warning: zsh not found on PATH.${RST}"
-  say "${YLW}linking will proceed; install-tools.sh can install zsh afterward.${RST}"
-fi
-
-[ "$DRY" -eq 1 ] && say "${YLW}(dry run — no changes will be made)${RST}"
-
-if [ "$ASSUME_YES" -eq 0 ]; then
-  if interactive; then
-    menu "aborted — nothing changed."
-    confirm
+# --- selection -----------------------------------------------------------------
+if [ -z "$PRESET" ]; then
+  if [ "$ASSUME_YES" -eq 0 ] && interactive; then
+    choose "${BOLD}dotfiles${RST}  ${DIM}$DISTRO · $ARCH${RST}  — pick a preset" "$PRESETS" 1
+    PRESET=$PICK
   else
-    say "${YLW}no TTY: linking default selection (pass -y to silence, or run in a terminal to choose).${RST}"
+    PRESET=zsh-nvim
   fi
 fi
+case "$PRESET" in
+  zsh-nvim)   tiers=' core ' ;;
+  cli)        tiers=' core cli ' ;;
+  everything) tiers=' core cli all ' ;;
+  custom)     tiers=' core ' ;;
+  *) say "${RED}unknown preset: $PRESET${RST}"; usage; exit 1 ;;
+esac
 
-for k in $KEYS; do
-  is_enabled "$k" || continue
-  say ""
-  say "${BOLD}== $k ==${RST}"
+# shellcheck disable=SC2034  # read by lib/ui.sh
+ENABLED=' '
+for k in $VISIBLE; do
+  case "$tiers" in *" $(field "$k" 2) "*) sel_add "$k" ;; esac
+done
+if [ "$PRESET" = custom ] && [ "$ASSUME_YES" -eq 0 ] && interactive; then
+  toggle_list "${BOLD}custom${RST} — components" \
+    "$(for k in $VISIBLE; do printf '%s|%s\n' "$k" "$(field "$k" 6)"; done)"
+fi
+
+EXTRA_TOOLS=' '
+DROP_TOOLS=' '
+for k in $WITH; do
+  if is_component "$k"; then sel_add "$k"; else EXTRA_TOOLS="$EXTRA_TOOLS$k "; fi
+done
+for k in $WITHOUT; do
+  if is_component "$k"; then sel_del "$k"; else DROP_TOOLS="$DROP_TOOLS$k "; fi
+done
+COMPONENTS=$(rows | cut -d'|' -f1 | while read -r k; do if is_enabled "$k"; then printf '%s ' "$k"; fi; done)
+[ -n "$COMPONENTS" ] || { say "${YLW}nothing selected.${RST}"; exit 0; }
+
+wanted=' '
+for k in $COMPONENTS; do wanted="$wanted$(field "$k" 5) "; done
+wanted="$wanted$EXTRA_TOOLS"
+SELECTED_TOOLS=$(printf '%s\n' "$TOOLS" | cut -d'|' -f1 | while read -r t; do
+  [ -n "$t" ] || continue
+  case "$wanted" in (*" $t "*) ;; (*) continue ;; esac
+  case "$DROP_TOOLS" in (*" $t "*) continue ;; esac
+  printf '%s ' "$t"
+done)
+
+# --- plan ----------------------------------------------------------------------
+# Fresh apt lists make the plan exact; only when sudo won't prompt before the confirmation.
+if [ "$PM" = apt ] && [ "$DRY" -eq 0 ] && { [ -z "$SUDO" ] || sudo -n true 2>/dev/null; }; then
+  pm_refresh || true
+fi
+CARGO_PLANNED=0
+# shellcheck disable=SC2034  # read by lib/tools.sh
+case " $SELECTED_TOOLS" in *" cargo "*) plan_tool cargo; [ "$METHOD" = none ] || CARGO_PLANNED=1 ;; esac
+
+clear_screen
+probe_summary
+say "${BOLD}preset${RST}    $PRESET: ${CYN}$COMPONENTS${RST}"
+hidden=$(rows | while IFS='|' read -r key _t kind os _r; do
+  if [ "$kind" = gui ] && { [ "$os" = all ] || [ "$os" = "$OSKEY" ]; } \
+    && ! printf '%s\n' "$VISIBLE" | grep -qx "$key"; then printf '%s ' "$key"; fi
+done)
+[ -n "$hidden" ] && say "${DIM}hidden    ${hidden}(headless; --gui to offer them)${RST}"
+say "${BOLD}tools${RST}"
+for m in present pm github cargo custom; do
+  list=''
+  for t in $SELECTED_TOOLS; do
+    plan_tool "$t"
+    [ "$METHOD" = "$m" ] || continue
+    if [ "$m" = custom ] && [ "$t" = nvim ]; then
+      if glibc_bins; then t='nvim(bob)'; else t="nvim($PM if >= $NVIM_MIN)"; fi
+    fi
+    list="$list$t "
+  done
+  [ -n "$list" ] || continue
+  case "$m" in
+    present) say "  ${DIM}present   $list${RST}" ;;
+    pm)      say "  ${GRN}$(printf '%-9s' "$PM")${RST} $list" ;;
+    *)       say "  ${GRN}$(printf '%-9s' "$m")${RST} $list" ;;
+  esac
+done
+for t in $SELECTED_TOOLS; do
+  plan_tool "$t"
+  [ "$METHOD" = none ] && say "  ${YLW}skip${RST}      $t: $WHY"
+done
+case " $COMPONENTS" in *" zsh "*) say "${BOLD}then${RST}      default shell -> zsh" ;; esac
+[ "$DRY" -eq 1 ] && say "${YLW}(dry run — nothing will change)${RST}"
+
+if [ "$ASSUME_YES" -eq 0 ] && [ "$DRY" -eq 0 ] && interactive; then
+  proceed "aborted — nothing changed."
+  [ "$SUDO" = sudo ] && sudo -v
+fi
+
+# --- run -----------------------------------------------------------------------
+START=$(date +%s)
+say "\n${BOLD}== links ==${RST}"
+for k in $COMPONENTS; do
   do_links "$k"
   [ "$k" = zellij ] && seed_zellij_perms
-  [ "$k" = zsh ] && ensure_default_shell
 done
 
-say ""
-say "${DIM}not linked: ssh/config (live one diverges), gitconfig (no git/ in repo).${RST}"
-say "${GRN}symlinks done.${RST} open a new terminal (or run: exec zsh -l) to pick them up."
+say "\n${BOLD}== tools ==${RST}  ${DIM}(log: $LOG)${RST}"
+# shellcheck disable=SC2086
+install_tools $SELECTED_TOOLS
 
-TOOLS_SCRIPT="$DOTFILES/install/install-tools.sh"
-if [ -x "$TOOLS_SCRIPT" ] && [ "$ASSUME_YES" -eq 0 ] && interactive; then
-  printf '\ninstall/upgrade missing tools now? [y/N] '
-  read -r ans || ans=""
-  case "$ans" in
-    y|Y|yes|YES)
-      if [ "$DRY" -eq 1 ]; then
-        "$TOOLS_SCRIPT" -n
-      else
-        "$TOOLS_SCRIPT"
-        is_enabled zsh && ensure_default_shell
-      fi ;;
-    *)           say "${DIM}skipped — run ./install/install-tools.sh whenever you want.${RST}" ;;
-  esac
+case " $COMPONENTS" in *" zsh "*) say "\n${BOLD}== shell ==${RST}"; ensure_default_shell ;; esac
+
+[ "$DRY" -eq 1 ] && exit 0
+say "\n${BOLD}== result ==${RST}  ${DIM}$(( $(date +%s) - START ))s${RST}"
+FAILED=''
+for t in $SELECTED_TOOLS; do
+  is_installed "$t" && continue
+  why=$(skip_reason "$t")
+  if [ -n "$why" ]; then say "  ${YLW}skipped${RST}  $t: $why"
+  else FAILED="$FAILED $t"; fi
+done
+if [ -n "$FAILED" ]; then
+  say "  ${RED}failed${RST}  $FAILED — see $LOG; rerun to retry"
+  exit 1
 fi
+say "  ${GRN}done.${RST} open a new terminal or run: exec zsh -l"

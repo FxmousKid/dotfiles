@@ -1,6 +1,6 @@
 #!/bin/sh
 # shellcheck disable=SC2034
-# eget, bob and PATH helpers sourced by install-tools.sh and install-lvim.sh.
+# eget, bob and PATH helpers sourced by install.sh (via lib/tools.sh) and install-lvim.sh.
 # Requires lib/ui.sh and $DRY.
 
 LOCAL_BIN="$HOME/.local/bin"
@@ -16,7 +16,7 @@ add_nvm_node_to_path() {
 
 EGET="$LOCAL_BIN/eget"
 # eget "installs" a .deb/.rpm/.AppImage by copying the package file; --asset is case-sensitive.
-EGET_FILTER='--asset ^.deb --asset ^.rpm --asset ^.AppImage --asset ^.appimage'
+EGET_FILTER='--asset ^.deb --asset ^.rpm --asset ^.AppImage --asset ^.appimage --asset ^.snap --asset ^.sbom --asset ^.json'
 
 ensure_eget() {
   have eget && { EGET=eget; return 0; }

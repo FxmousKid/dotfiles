@@ -86,9 +86,10 @@ if [ "$DRY" -eq 1 ]; then
   say "  ${DIM}(would run the LunarVim install.sh from that branch)${RST}"
   exit 0
 fi
-have make && have cargo \
-  || die "make and cargo are required by LunarVim and the configured native plugins." \
-         "Install them with your package manager, or run install-tools.sh first."
+if ! have make || ! have cargo; then
+  die "make and cargo are required by LunarVim and the configured native plugins." \
+      "Install them with your package manager, or run install.sh --preset everything."
+fi
 # Download before running: `bash -c "$(curl ...)"` would succeed on a failed download.
 lv_installer="$(curl -fsSL "https://raw.githubusercontent.com/LunarVim/LunarVim/$LV_BRANCH/utils/installer/install.sh")" \
   && [ -n "$lv_installer" ] \

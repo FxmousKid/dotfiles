@@ -13,18 +13,16 @@
 
 ## Quick start
 
-One manual prerequisite: **zsh** (macOS ships it · Debian/Ubuntu
-`sudo apt install zsh` · Fedora `sudo dnf install zsh`).
+A fresh machine needs `git`, `curl` and (on Linux) `sudo`; zsh and the rest are installed for you.
 
 ```sh
 git clone <repo> ~/.dotfiles
-cd ~/.dotfiles
-./install/install.sh
+~/.dotfiles/install/install.sh                     # pick a preset from the menu
+~/.dotfiles/install/install.sh --preset cli -y     # or scripted
 ```
 
-Pick what you want from the menu; it links the configs and then offers to
-install the tools too. Beyond zsh, a fresh machine only needs `sh`, `git`, and
-`curl`. Details in **[install/](install/README.md)**.
+Presets: `zsh-nvim` (shell + editor in a couple of minutes), `cli` (+ terminal tools),
+`everything` (+ GUI bits and LunarVim), `custom`. Details in **[install/](install/README.md)**.
 
 ---
 
@@ -76,10 +74,9 @@ Tap a tile to open that folder's README.
 
 ## How it fits together
 
-- **[install/](install/README.md)** — three small scripts: one links the
-  configs, one installs the CLI tools (Neovim 0.12 via bob among them), one
-  installs the legacy LunarVim on its own Neovim 0.10.4. The first two are
-  menu-driven; all are safe to re-run.
+- **[install/](install/README.md)** — one entry point: probes the platform, links
+  the configs of a preset and installs what they need by the cheapest working
+  method (package manager, release binary, cargo); safe to re-run.
 - **[nvim/](nvim/README.md)** — the editor (`$EDITOR`): plain Neovim 0.12 with
   LunarVim's look and keys. `lvim/` is the old LunarVim config, kept as a legacy editor.
 - **[zsh/](zsh/README.md)** — the shell setup: load order, PATH, and per-machine
@@ -93,7 +90,7 @@ from [Simple Icons](https://simpleicons.org) (CC0), monograms for the rest.
 
 - Adding a new machine is one line + one file — see [zsh/ → add a machine](zsh/README.md#add-a-machine).
 - If you pick the zsh component, the installer makes zsh your default shell at
-  the end (`chsh`, `/etc/shells` handled for you; no TTY → it prints the
+  the end (`chsh`, `/etc/shells` handled for you; without sudo it prints the
   manual command instead).
 - The installer skips `ssh/config` (differs per machine) and `~/.gitconfig`
   (not in the repo yet).
