@@ -5,9 +5,7 @@
 # =============================================================================
 
 # --- device-specific PATHs (version-pinned; typeset -U keeps PATH deduped) ---
-# Neovim itself comes from bob ($RELEASES/nvim-bin, added in zshenv).
-# LunarVim (`lvim`) runs on the Neovim it was built for, 0.10.4.
-[[ -d "$RELEASES/nvim-macos-arm64-10.4/bin" ]] && lvim() { PATH="$RELEASES/nvim-macos-arm64-10.4/bin:$PATH" command lvim "$@"; }
+# Neovim (and LunarVim's 0.10.4) come from bob, set up in zshenv and zshrc.
 [[ -d "$HOME/.antigravity/antigravity/bin" ]]  && path=("$HOME/.antigravity/antigravity/bin" $path)
 
 # --- ESP-IDF (ESP32 devkit) — bump the version to match what's installed -----
