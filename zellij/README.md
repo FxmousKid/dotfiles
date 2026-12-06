@@ -13,8 +13,6 @@ Zellij terminal multiplexer config. Requires zellij 0.46.1 or newer
 - [layouts](layouts/README.md) — custom layouts.
 - [themes](themes/README.md) — theme files.
 - [plugins](plugins/README.md) — local plugin binaries.
-- [hooks](hooks/), [shell](shell/) — unused Claude session-resurrection hook and
-  wrapper; nothing loads them.
 
 ## Highlights
 
