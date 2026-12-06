@@ -1,78 +1,56 @@
-# =============================================================================
-#  ~/.zshrc  —  interactive shells only.
-#    Environment & PATH ............ ~/.zshenv
-#    Login-only (brew, greeting) ... ~/.zprofile
-#  This file: prompt, plugins, completion, options, aliases, functions.
-# =============================================================================
+# ~/.zshrc: interactive shells. Environment and PATH are in zshenv.
 
-# --- Powerlevel10k instant prompt --------------------------------------------
-# Must stay near the top. Anything that needs console input (passwords, [y/n]
-# confirmations) has to go ABOVE this block.
+# Powerlevel10k instant prompt: keep near the top; console input goes above it.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-# --- Completion fpath --------------------------------------------------------
-# Must be on fpath *before* compinit, which the supercharge plugin runs below.
+# Before compinit (run by supercharge).
 if [[ "$OSTYPE" == darwin* && -d "$HOME/.docker/completions" ]]; then
   fpath=("$HOME/.docker/completions" $fpath)
 fi
 
 # --- Plugins (Zap) -----------------------------------------------------------
-# Speed knobs, read by the plugins at load / first prompt:
-ZSH_AUTOSUGGEST_MANUAL_REBIND=1   # don't re-wrap every widget before each prompt
-ZSH_HIGHLIGHT_MAXLENGTH=512       # don't highlight huge pasted lines
-# Highlighter: fast-syntax-highlighting (~2-3x cheaper per key), themed below to
-# show zsh-syntax-highlighting's default colors. ZSH_HIGHLIGHTER=zsh-syntax-highlighting
-# (set before this file) switches back to the original plugin.
-: ${ZSH_HIGHLIGHTER:=fast-syntax-highlighting}
-# fsh downloads a "secondary theme" from GitHub on first load unless this file
-# exists. We don't use one (see secondary= below), so an empty file is enough.
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1
+# An empty secondary theme stops fast-syntax-highlighting downloading one.
 FAST_WORK_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/fast-syntax-highlighting"
 [[ -e $FAST_WORK_DIR/secondary_theme.zsh ]] || { mkdir -p -- "$FAST_WORK_DIR" && : >> "$FAST_WORK_DIR/secondary_theme.zsh"; }
 if [[ -f "${XDG_DATA_HOME:-$HOME/.local/share}/zap/zap.zsh" ]]; then
   source "${XDG_DATA_HOME:-$HOME/.local/share}/zap/zap.zsh"
-  plug "zsh-users/zsh-autosuggestions"      # grey history hint, accept with →
-  plug "zap-zsh/supercharge"                # history / keybind defaults + compinit (cached, rebuilt daily)
-  if [[ $ZSH_HIGHLIGHTER == zsh-syntax-highlighting ]]; then
-    plug "zsh-users/zsh-syntax-highlighting"
-  else
-    plug "zdharma-continuum/fast-syntax-highlighting"
-  fi
-  plug "romkatv/powerlevel10k"              # the prompt (single source of truth)
+  plug "zsh-users/zsh-autosuggestions"
+  plug "zap-zsh/supercharge"
+  plug "zdharma-continuum/fast-syntax-highlighting"
+  plug "romkatv/powerlevel10k"
 fi
 
-# fast-syntax-highlighting, colored like zsh-syntax-highlighting's defaults.
-# Each key is fsh's name. The comment says which zsh-syntax-highlighting style
-# it copies; "none" means z-sy-h leaves that text uncolored.
+# fast-syntax-highlighting in zsh-syntax-highlighting's default colors.
 if (( ${+FAST_HIGHLIGHT_STYLES} )); then
-  ZSH_HIGHLIGHT_MAXLENGTH=512   # fsh resets it to 10000 on load
-  # No per-command "chromas": z-sy-h has none, and fsh's git/make ones run
-  # git/make while you type.
+  ZSH_HIGHLIGHT_MAXLENGTH=512
+  # Chromas run git/make while you type.
   for _k in ${(k)FAST_HIGHLIGHT[(I)chroma-*]}; do unset "FAST_HIGHLIGHT[$_k]"; done; unset _k
-  FAST_HIGHLIGHT[use_brackets]=0   # z-sy-h's bracket highlighter is off by default
+  FAST_HIGHLIGHT[use_brackets]=0
   FAST_HIGHLIGHT_STYLES+=(
     default                               none
     unknown-token                         fg=red,bold
     reserved-word                         fg=yellow
-    double-sq-bracket                     fg=yellow             # [[ is a reserved word
-    double-paren                          fg=yellow             # (( likewise
-    alias                                 fg=green              # arg0
-    builtin                               fg=green              # arg0
-    function                              fg=green              # arg0
-    command                               fg=green              # arg0
-    hashed-command                        fg=green              # arg0
-    single-sq-bracket                     fg=green              # [ is a builtin
+    double-sq-bracket                     fg=yellow
+    double-paren                          fg=yellow
+    alias                                 fg=green
+    builtin                               fg=green
+    function                              fg=green
+    command                               fg=green
+    hashed-command                        fg=green
+    single-sq-bracket                     fg=green
     precommand                            fg=green,underline
     suffix-alias                          fg=green,underline
     global-alias                          fg=cyan
-    subcommand                            none                  # `git commit`: plain argument
+    subcommand                            none
     commandseparator                      none
     path                                  underline
-    path-to-dir                           underline             # z-sy-h: path
+    path-to-dir                           underline
     path_pathseparator                    ''
     globbing                              fg=blue
-    globbing-ext                          fg=blue               # z-sy-h: globbing
+    globbing-ext                          fg=blue
     history-expansion                     fg=blue
     single-hyphen-option                  none
     double-hyphen-option                  none
@@ -86,10 +64,10 @@ if (( ${+FAST_HIGHLIGHT_STYLES} )); then
     assign-array-bracket                  none
     variable                              none
     redirection                           fg=yellow
-    here-string-tri                       fg=yellow             # <<< is a redirection
-    here-string-text                      fg=yellow             # z-sy-h colors the usual quoted form; a bare word would stay plain there
+    here-string-tri                       fg=yellow
+    here-string-text                      fg=yellow
     here-string-var                       none
-    exec-descriptor                       none                  # z-sy-h: numeric-fd / named-fd
+    exec-descriptor                       none
     comment                               fg=black,bold
     mathvar                               none
     mathnum                               none
@@ -109,56 +87,36 @@ if (( ${+FAST_HIGHLIGHT_STYLES} )); then
     incorrect-subtle                      none
     subtle-separator                      none
     subtle-bg                             none
-    recursive-base                        fg=yellow             # eval "…": z-sy-h shows a yellow string
-    secondary                             ''                    # no second theme for eval strings
+    recursive-base                        fg=yellow
+    secondary                             ''
   )
 fi
-# The history lookup takes ~0.02 ms, so a background job per keystroke costs
-# more than it saves. Keep suggestions synchronous.
 unset ZSH_AUTOSUGGEST_USE_ASYNC
 
-# --- Completion --------------------------------------------------------------
-# supercharge already ran compinit. Only fall back if Zap/supercharge is missing.
 (( $+functions[compdef] )) || { autoload -Uz compinit && compinit -C; }
 
-# --- History -----------------------------------------------------------------
-# supercharge points HISTFILE at $ZDOTDIR/.zsh_history (zshenv agrees). Atuin is the
-# real record; `hist-from-atuin` copies it into this file so suggestions come
-# from in-memory history instead of a process per keystroke.
-HISTFILE="${ZDOTDIR:-$HOME}/.zsh_history"
-setopt SHARE_HISTORY   # commands from other panes become suggestions right away (as with atuin)
-
-# --- Prompt theme ------------------------------------------------------------
-# Reconfigure with `p10k configure`. Config lives at $ZDOTDIR/.p10k.zsh.
-[[ -f "${ZDOTDIR:-$HOME}/.p10k.zsh" ]] && source "${ZDOTDIR:-$HOME}/.p10k.zsh"
-
-# --- Options -----------------------------------------------------------------
+setopt SHARE_HISTORY
 unsetopt BEEP
 
-# --- Listing (eza if present, else exa, else ls) -----------------------------
-if   command -v eza &>/dev/null; then _ls=eza
-elif command -v exa &>/dev/null; then _ls=exa
-else                                  _ls=ls
-fi
-alias l="$_ls"
-[[ "$_ls" != ls ]] && alias ltr="$_ls --tree"
-unset _ls
+[[ -f "${ZDOTDIR:-$HOME}/.p10k.zsh" ]] && source "${ZDOTDIR:-$HOME}/.p10k.zsh"
 
-# --- Aliases: navigation / shell ---------------------------------------------
+# --- Aliases -----------------------------------------------------------------
+for _ls in eza exa ls; do command -v $_ls &>/dev/null && break; done
+alias l=$_ls
+[[ $_ls != ls ]] && alias ltr="$_ls --tree"
+unset _ls
 alias cl="clear -x"
 alias lc="clear -x"
 alias e="exit"
 alias z="zellij"
 alias tgt="tree -I ./.git"
-alias agf='ag -l -g "" | fzf'        # fuzzy file finder (no longer shadows fzf)
+alias agf='ag -l -g "" | fzf'
 
-# --- Aliases: edit configs ---------------------------------------------------
-alias szh="cd \$ZDOTDIR && source \$ZDOTDIR/.zshrc"       # reload (lands in \$ZDOTDIR; cd - to go back)
-alias ezh="cd \$ZDOTDIR && \$EDITOR \$ZDOTDIR/.zshrc"     # edit   (lands in \$ZDOTDIR; cd - to go back)
+alias szh="cd \$ZDOTDIR && source \$ZDOTDIR/.zshrc"
+alias ezh="cd \$ZDOTDIR && \$EDITOR \$ZDOTDIR/.zshrc"
 alias elc="\$EDITOR \$HOME/.config/nvim/init.lua"
 alias elp="\$EDITOR \$HOME/.config/nvim/lua/plugins/user.lua"
 
-# --- Aliases: git ------------------------------------------------------------
 alias gst="git status -b"
 alias gls="git ls-files"
 alias grm="git rm --cached"
@@ -175,102 +133,60 @@ alias gps="git push"
 alias gdf="git diff"
 alias gcl="git clone --recurse-submodules"
 
-# --- Aliases: dev / tools ----------------------------------------------------
 alias ccw="cc -Wall -Wextra -Werror"
 alias norm="norminette -R CheckForbiddenSourceHeader"
-alias cmk="make fclean && compiledb make"   # regenerate compile_commands.json
+alias cmk="make fclean && compiledb make"
 alias lzg="lazygit"
 alias lzd='docker run --rm -it -v /var/run/docker.sock:/var/run/docker.sock -v "$HOME/.config/jesseduffield/lazydocker:/.config/jesseduffield/lazydocker" lazyteam/lazydocker'
 alias wpscan="docker run -it --rm wpscanteam/wpscan"
-alias fixchr="rm -rf ~/.config/chromium/Singleton*"   # 42 chromium lock fix
+alias fixchr="rm -rf ~/.config/chromium/Singleton*"
 
-# --- OS-general aliases ------------------------------------------------------
 if [[ "$OSTYPE" == linux* ]]; then
   alias chr="/usr/bin/chromium-browser --ozone-platform-hint=auto --enable-features=WaylandWindowDecoration -enable-features=TouchpadOverscrollHistoryNavigation &"
 fi
 
-# --- Custom functions --------------------------------------------------------
-
-# Share a file on https://share.iyan.nz/<token>/<name>.
-#   share ./notes.html
-#   share --qa-pass ./QA-PASS-4.html --project Work --family "DB migration v3" \
-#         --subject Interaction --pass 4 --title "The schedule"
-# --qa-pass also writes ~/share/<token>/.qap.json (those titles only, no home path).
-# The private dashboard uses it as the card title. QAP's Share button calls this.
+# --- Functions ---------------------------------------------------------------
+# Upload a file to https://share.iyan.nz/<token>/<name>. --qa-pass also writes
+# .qap.json with the given titles, which the share dashboard shows.
 share() {
-    local file="" qa=0
-    local project="" family="" subject="" pass="" title="" qa_project=""
-    local project_description="" family_description="" subject_description=""
+    local file="" qa=0 tok name meta k
+    local -A meta_opts
     while (( $# )); do
         case "$1" in
             --qa-pass)
                 qa=1
-                if (( $# >= 2 )) && [[ "$2" != --* ]]; then
-                    file="$2"
-                    shift 2
-                else
-                    shift
-                fi
-                ;;
-            --project) (( $# >= 2 )) || { echo "share: --project needs a value" >&2; return 1; }; project="$2"; shift 2 ;;
-            --family) (( $# >= 2 )) || { echo "share: --family needs a value" >&2; return 1; }; family="$2"; shift 2 ;;
-            --subject) (( $# >= 2 )) || { echo "share: --subject needs a value" >&2; return 1; }; subject="$2"; shift 2 ;;
-            --pass) (( $# >= 2 )) || { echo "share: --pass needs a value" >&2; return 1; }; pass="$2"; shift 2 ;;
-            --title) (( $# >= 2 )) || { echo "share: --title needs a value" >&2; return 1; }; title="$2"; shift 2 ;;
-            --qa-project) (( $# >= 2 )) || { echo "share: --qa-project needs a value" >&2; return 1; }; qa_project="$2"; shift 2 ;;
-            --project-description) (( $# >= 2 )) || { echo "share: --project-description needs a value" >&2; return 1; }; project_description="$2"; shift 2 ;;
-            --family-description) (( $# >= 2 )) || { echo "share: --family-description needs a value" >&2; return 1; }; family_description="$2"; shift 2 ;;
-            --subject-description) (( $# >= 2 )) || { echo "share: --subject-description needs a value" >&2; return 1; }; subject_description="$2"; shift 2 ;;
+                if (( $# >= 2 )) && [[ "$2" != --* ]]; then file="$2"; shift; fi
+                shift ;;
+            --project|--family|--subject|--pass|--title|--qa-project|--project-description|--family-description|--subject-description)
+                (( $# >= 2 )) || { echo "share: $1 needs a value" >&2; return 1; }
+                meta_opts[${1#--}]="$2"; shift 2 ;;
             --) shift; break ;;
             -*) echo "share: unknown option: $1" >&2; return 1 ;;
             *)
-                if [[ -n "$file" ]]; then
-                    echo "share: one file only" >&2
-                    return 1
-                fi
-                file="$1"
-                shift
-                ;;
+                [[ -z "$file" ]] || { echo "share: one file only" >&2; return 1; }
+                file="$1"; shift ;;
         esac
     done
-    if [[ -z "$file" && $# -gt 0 ]]; then
-        file="$1"
-        shift
-    fi
-    if (( $# )); then
-        echo "share: one file only" >&2
-        return 1
-    fi
+    if [[ -z "$file" && $# -gt 0 ]]; then file="$1"; shift; fi
+    (( $# )) && { echo "share: one file only" >&2; return 1; }
     [[ -n "$file" && -f "$file" ]] || { echo "usage: share <file>  |  share --qa-pass <file> --project T --family T --subject T --pass N --title T" >&2; return 1; }
-    local tok name meta
     tok=$(openssl rand -hex 5) || return 1
     name="${file:t}"
     ssh fxmousVPS "mkdir -p ~/share/$tok" || return 1
     scp -q -- "$file" "fxmousVPS:~/share/$tok/$name" || return 1
     if (( qa )); then
         meta=$(
-            SHARE_PROJECT="$project" SHARE_FAMILY="$family" SHARE_SUBJECT="$subject" \
-            SHARE_PASS="$pass" SHARE_TITLE="$title" SHARE_QA_PROJECT="$qa_project" \
-            SHARE_PROJECT_DESCRIPTION="$project_description" \
-            SHARE_FAMILY_DESCRIPTION="$family_description" \
-            SHARE_SUBJECT_DESCRIPTION="$subject_description" \
+            for k in ${(k)meta_opts}; do export "SHARE_${(U)k//-/_}=${meta_opts[$k]}"; done
             python3 - <<'PY'
 import json, os, re
 def clean(value):
     value = (value or "").replace("\x00", "").strip()
     return re.sub(r"(?<![A-Za-z0-9._-])(?:file://(?:localhost)?)?(?:/Users|/home)/[^/\s\"']+", "~", value)
-print(json.dumps({
-    "kind": "qa-pass",
-    "project": clean(os.environ.get("SHARE_PROJECT", "")),
-    "family": clean(os.environ.get("SHARE_FAMILY", "")),
-    "subject": clean(os.environ.get("SHARE_SUBJECT", "")),
-    "pass": clean(os.environ.get("SHARE_PASS", "")),
-    "title": clean(os.environ.get("SHARE_TITLE", "")),
-    "qa_project": clean(os.environ.get("SHARE_QA_PROJECT", "")),
-    "project_description": clean(os.environ.get("SHARE_PROJECT_DESCRIPTION", "")),
-    "family_description": clean(os.environ.get("SHARE_FAMILY_DESCRIPTION", "")),
-    "subject_description": clean(os.environ.get("SHARE_SUBJECT_DESCRIPTION", "")),
-}, ensure_ascii=False, indent=2))
+keys = ["project", "family", "subject", "pass", "title", "qa_project",
+        "project_description", "family_description", "subject_description"]
+meta = {"kind": "qa-pass"}
+meta.update({k: clean(os.environ.get("SHARE_" + k.upper(), "")) for k in keys})
+print(json.dumps(meta, ensure_ascii=False, indent=2))
 PY
         ) || return 1
         print -r -- "$meta" | ssh fxmousVPS "cat > ~/share/$tok/.qap.json" || return 1
@@ -278,12 +194,7 @@ PY
     echo "https://share.iyan.nz/$tok/$name"
 }
 
-
-# Device-specific aliases/paths (sidf, visualiser, rjenkins, ...) now live in
-# hosts/<device>.zsh, sourced at the bottom of this file.
-
-# --- Functions ---------------------------------------------------------------
-# yazi: cd into the directory you were in when you quit it (q), like ranger.
+# yazi, then cd to where it was quit.
 if command -v yazi &>/dev/null; then
   y() {
     local tmp cwd
@@ -297,18 +208,12 @@ if command -v yazi &>/dev/null; then
 fi
 
 # --- Tool integrations -------------------------------------------------------
-# atuin (searchable shell history UI)
 if command -v atuin &>/dev/null; then
   eval "$(atuin init zsh)"
-  # atuin init makes autosuggestions run `atuin search` on every keystroke
-  # (~20 ms each, ~170 ms cold): that was the typing lag. Read zsh's history
-  # instead, which hist-from-atuin fills from atuin.
+  # Suggestions from zsh's own history (filled by hist-from-atuin): atuin's
+  # strategy runs a process per keystroke. The cache reuses the last result
+  # while typing along it, or while a shorter prefix had no match.
   ZSH_AUTOSUGGEST_STRATEGY=(histcache)
-  # The plain history strategy scans the whole history on every key (~5 ms with
-  # ~12k entries). Two shortcuts with identical results:
-  #  - you're typing along the current hint -> it is still the newest match;
-  #  - a shorter prefix had no match        -> a longer one has none either.
-  # History only changes between commands, so the cache resets in precmd.
   typeset -g _zas_prefix= _zas_sugg= _zas_valid=0
   _zsh_autosuggest_strategy_histcache() {
     local p=$1
@@ -324,12 +229,9 @@ if command -v atuin &>/dev/null; then
   _zas_reset() { _zas_valid=0 }
   precmd_functions+=(_zas_reset)
 
-  # Atuin's stock preexec runs `atuin history start` synchronously, so every
-  # command waits 10–40 ms before it starts. Do the whole start→end in one
-  # background job instead: precmd drops "exit duration" into a file, the job
-  # waits for it, then calls `history end` with the same id. Same data in atuin.
-  # Set ATUIN_SYNC_HOOKS=1 before this line to keep atuin's original hooks.
-  if [[ -z ${ATUIN_SYNC_HOOKS-} ]] && (( $+functions[_atuin_preexec] && $+functions[_atuin_precmd] )); then
+  # Record history in one background job per command instead of a blocking
+  # `atuin history start`: precmd writes "exit duration" to a file it waits for.
+  if (( $+functions[_atuin_preexec] && $+functions[_atuin_precmd] )); then
     zmodload zsh/zselect
     typeset -g _atuin_dir="${TMPDIR:-/tmp}/atuin-hooks-$UID" _atuin_job=
     [[ -d $_atuin_dir ]] || mkdir -p -m 700 -- "$_atuin_dir"
@@ -340,9 +242,9 @@ if command -v atuin &>/dev/null; then
       {
         local id exit duration
         id=$(atuin history start -- "$cmd" 2>/dev/null)
-        until [[ -e $job.done ]]; do              # wait for the command to finish
-          kill -0 $shell 2>/dev/null || return    # shell closed mid-command
-          zselect -t 20                           # 0.2 s, builtin (no sleep process)
+        until [[ -e $job.done ]]; do
+          kill -0 $shell 2>/dev/null || return
+          zselect -t 20
         done
         read -r exit duration < "$job.done"; rm -f -- "$job.done"
         [[ -n $id ]] && ATUIN_LOG=error atuin history end --exit "$exit" ${duration:+--duration=$duration} -- "$id"
@@ -356,59 +258,46 @@ if command -v atuin &>/dev/null; then
       _atuin_job=
     }
   fi
-  # Unique commands, oldest first, multi-line ones kept. Old file -> .bak.
+  # Rewrite $HISTFILE from atuin: unique commands, oldest first; old file -> .bak.
   hist-from-atuin() {
     local -a cmds
     cmds=("${(@0)$(atuin history list --cmd-only --print0)}") || return 1
-    cmds=(${cmds:#})                              # drop empties
-    cmds=("${(@Oa)${(@u)${(@Oa)cmds}}}")          # dedupe, keep the latest use
+    cmds=(${cmds:#})
+    cmds=("${(@Oa)${(@u)${(@Oa)cmds}}}")          # dedupe, keeping the latest use
     (( ${#cmds} )) || { echo "hist-from-atuin: atuin returned nothing" >&2; return 1; }
     [[ -f "$HISTFILE" ]] && cp -p -- "$HISTFILE" "$HISTFILE.bak"
     local tmp="$HISTFILE.tmp.$$" c
     { for c in "${cmds[@]}"; do print -r -- "${c//$'\n'/\\$'\n'}"; done } >| "$tmp" \
       && chmod 600 "$tmp" && mv -f -- "$tmp" "$HISTFILE" || { rm -f -- "$tmp"; return 1; }
-    fc -R "$HISTFILE"   # load the new file into this shell
+    fc -R "$HISTFILE"
     echo "hist-from-atuin: ${#cmds} commands -> $HISTFILE (old copy: $HISTFILE.bak)"
   }
 fi
 
-# nvm (node version manager), loaded lazily. Sourcing nvm.sh cost 150–400 ms
-# on every new shell. Put the default node on PATH directly, and only source
-# nvm the first time `nvm` runs. The installer uses PROFILE=/dev/null, so it
-# never appends to this file (a repo symlink).
+# nvm: default node on PATH now, nvm.sh sourced on first `nvm`.
 export NVM_DIR="$HOME/.nvm"
 if [[ -s "$NVM_DIR/nvm.sh" ]]; then
   () {
     local def="$(<"$NVM_DIR/alias/default" 2>/dev/null)" bin
-    bin=( "$NVM_DIR"/versions/node/v${${def#v}:-x}*/bin(N/nOn[1]) )   # newest match for the alias, e.g. v23* or any
+    bin=( "$NVM_DIR"/versions/node/v${${def#v}:-x}*/bin(N/nOn[1]) )
     [[ -z "$bin" ]] && bin=( "$NVM_DIR"/versions/node/*/bin(N/nOn[1]) )
     [[ -n "$bin" ]] && path=("$bin[1]" $path)
   }
   nvm() { unfunction nvm; source "$NVM_DIR/nvm.sh" && nvm "$@"; }
 fi
 
-# SDKMAN owns all JDK versions. The installer uses rcupdate=false because this
-# file is a repo symlink, so initialize the version manager here explicitly.
 export SDKMAN_DIR="${SDKMAN_DIR:-$HOME/.sdkman}"
 [[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"
 
-# opam (OCaml)
 [[ -r "$HOME/.opam/opam-init/init.zsh" ]] && source "$HOME/.opam/opam-init/init.zsh" >/dev/null 2>&1
 
-# --- LunarVim (legacy) ---------------------------------------------------------
-# `lvim` runs on the Neovim it was built for (0.10.4, installed by bob next to
-# the main one by install/install-lvim.sh); a host file may point it elsewhere.
+# LunarVim runs on Neovim 0.10.4.
 [[ -x "$RELEASES/nvim/v0.10.4/bin/nvim" ]] && lvim() { PATH="$RELEASES/nvim/v0.10.4/bin:$PATH" command lvim "$@"; }
 
-# --- Per-machine config ------------------------------------------------------
-# Loaded last so it can override anything above. device_name() comes from
-# ~/.zshenv; guard in case zshenv didn't load, so we never error here.
+# --- Per-machine config (last, so it overrides) -----------------------------
 if (( $+functions[device_name] )); then
   _host="${ZDOTDIR:-$HOME}/hosts/$(device_name).zsh"
   [[ -r "$_host" ]] && source "$_host"
   unset _host
 fi
-
-# --- Final editor pick -------------------------------------------------------
-# Re-run now that hosts/<name>.zsh may have changed PATH.
 (( $+functions[set_editor] )) && set_editor

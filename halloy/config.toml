@@ -1,9 +1,4 @@
-# Halloy config.
-#
-# Full options: https://halloy.chat/configuration.html
-#
-# Anonymized template — fill in your own values. Keep real passwords OUT of the
-# repo: set them on the machine only, or use your OS keychain.
+# Halloy (https://halloy.chat/configuration.html). Template: passwords stay out of the repo.
 
 [servers.libera]
 nickname = "your_nick"

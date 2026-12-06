@@ -1,14 +1,5 @@
 #!/bin/sh
-# =============================================================================
-#  make-icons.sh — build the app-icon tiles used by the root README map.
-#
-#  Each tile is a 120x120 rounded square (the tool's color) with its logo and
-#  name in white. Real logos come from Simple Icons (public domain / CC0); tools
-#  Simple Icons doesn't have get a letter monogram instead.
-#
-#  Re-run after adding a tool:  ./assets/make-icons.sh
-#  Needs: sh, curl, sed.
-# =============================================================================
+# Build the README tiles in icons/: Simple Icons logos (CC0), else a monogram.
 set -eu
 OUT="$(cd "$(dirname "$0")" && pwd)/icons"
 mkdir -p "$OUT"
