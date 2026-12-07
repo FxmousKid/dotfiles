@@ -50,8 +50,8 @@ map("t", "<C-l>", "<C-\\><C-N><C-w>l")
 -- Visual mode
 map("v", "<", "<gv")
 map("v", ">", ">gv")
-map("x", "<A-j>", ":m '>+1<CR>gv-gv")
-map("x", "<A-k>", ":m '<-2<CR>gv-gv")
+map("x", "<A-j>", ":m '>+1<CR>gv")
+map("x", "<A-k>", ":m '<-2<CR>gv")
 
 -- Command mode
 vim.keymap.set("c", "<C-j>", 'pumvisible() ? "\\<C-n>" : "\\<C-j>"', { expr = true })
@@ -100,7 +100,6 @@ L("dU", "<cmd>lua require'dapui'.toggle({reset = true})<cr>", "Toggle UI")
 -- Plugins
 L("pi", "<cmd>Lazy install<cr>", "Install")
 L("ps", "<cmd>Lazy sync<cr>", "Sync")
-L("pS", "<cmd>Lazy clear<cr>", "Status")
 L("pc", "<cmd>Lazy clean<cr>", "Clean")
 L("pu", "<cmd>Lazy update<cr>", "Update")
 L("pp", "<cmd>Lazy profile<cr>", "Profile")

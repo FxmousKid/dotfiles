@@ -1,7 +1,6 @@
 require("keymaps.kb_navigation")
 require("keymaps.kb_custom_commands")
 require("keymaps.kb_lsp_docs")
-require("keymaps.kb_copilot")
 require("keymaps.kb_hex")
 require("keymaps.kb_markdown")
 require("keymaps.kb_telescope")

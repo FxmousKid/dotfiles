@@ -8,7 +8,6 @@ return {
 		config = function()
 			local wk = require("which-key")
 			wk.setup({
-				delay = function() return vim.o.timeoutlen end,
 				plugins = {
 					marks = false,
 					registers = false,
@@ -144,7 +143,6 @@ return {
 				update_focused_file = { enable = true, update_root = { enable = true } },
 				diagnostics = { enable = true, debounce_delay = 50, icons = { hint = icons.diagnostics.BoldHint } },
 				filters = vim.tbl_extend("force", { git_ignored = false, custom = { "node_modules", "\\.cache" } }, user.filters),
-				filesystem_watchers = { ignore_dirs = {} },
 				actions = {
 					open_file = {
 						resize_window = false,

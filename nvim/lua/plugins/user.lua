@@ -1,5 +1,4 @@
 return {
-	{ "github/copilot.vim", event = "InsertEnter" },
 	{
 		"fxmouskid/codesnap.nvim",
 		-- GCC 15 rejects the bundled Oniguruma's C signatures.
@@ -35,7 +34,7 @@ return {
 	{
 		"FabijanZulj/blame.nvim",
 		cmd = "BlameToggle",
-		opts = {},
+		opts = { blame_options = { "-w" } },
 	},
 
 	{

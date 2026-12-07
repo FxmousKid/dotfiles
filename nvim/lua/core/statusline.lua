@@ -51,19 +51,11 @@ c.lsp = {
 		if #clients == 0 then
 			return "LSP Inactive"
 		end
-		local names, copilot = {}, false
+		local names = {}
 		for _, client in pairs(clients) do
-			if client.name == "copilot" then
-				copilot = true
-			else
-				table.insert(names, client.name)
-			end
+			table.insert(names, client.name)
 		end
-		local s = string.format("[%s]", table.concat(names, ", "))
-		if copilot then
-			s = s .. "%#SLCopilot#" .. " " .. icons.git.Octoface .. "%*"
-		end
-		return s
+		return string.format("[%s]", table.concat(names, ", "))
 	end,
 	color = { gui = "bold" },
 	cond = hide_in_width,

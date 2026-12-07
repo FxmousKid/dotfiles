@@ -3,19 +3,7 @@ local M = {}
 
 -- Enabled by M.enable(); mason-lspconfig's automatic_enable skips these and never_auto.
 M.manual = { "clangd", "pyright", "lua_ls", "bashls", "kotlin_language_server" }
-M.never_auto = {
-	"ruff", "ruff_lsp", "jdtls", -- jdtls is started by nvim-jdtls (ftplugin/java.lua)
-	"angularls", "ansiblels", "antlersls", "ast_grep", "azure_pipelines_ls", "basedpyright", "biome", "ccls",
-	"cssmodules_ls", "custom_elements_ls", "denols", "docker_compose_language_service", "dprint", "elp", "ember",
-	"emmet_language_server", "emmet_ls", "eslint", "eslintls", "fennel_language_server", "gitlab_ci_ls", "glint",
-	"glslls", "golangci_lint_ls", "gradle_ls", "graphql", "hdl_checker", "hydra_lsp", "htmx",
-	"java_language_server", "jedi_language_server", "lexical", "ltex", "lwc_ls", "mdx_analyzer", "neocmake",
-	"nim_langserver", "ocamlls", "omnisharp", "phpactor", "psalm", "pylsp", "pylyzer", "pyre", "quick_lint_js",
-	"reason_ls", "rnix", "rome", "rubocop", "ruby_ls", "ruby_lsp", "scry", "snyk_ls", "solang", "solc",
-	"solidity_ls", "solidity_ls_nomicfoundation", "sorbet", "sourcekit", "somesass_ls", "sourcery", "spectral",
-	"sqlls", "sqls", "standardrb", "stimulus_ls", "stylelint_lsp", "svlangserver", "swift_mesonls", "templ",
-	"tflint", "unocss", "vacuum", "verible", "v_analyzer", "vtsls", "vuels",
-}
+M.never_auto = { "jdtls", "ruff" } -- jdtls is started by nvim-jdtls (ftplugin/java.lua)
 
 function M.capabilities()
 	local caps = vim.lsp.protocol.make_client_capabilities()
@@ -48,8 +36,6 @@ end
 
 local function on_attach(client, bufnr)
 	buffer_keymaps(bufnr)
-	vim.bo[bufnr].omnifunc = "v:lua.vim.lsp.omnifunc"
-	vim.bo[bufnr].formatexpr = "v:lua.vim.lsp.formatexpr(#{timeout_ms:500})"
 
 	if client:supports_method("textDocument/codeLens") then
 		vim.lsp.codelens.enable(true, { bufnr = bufnr })

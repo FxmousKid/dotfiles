@@ -72,9 +72,8 @@ au("ColorScheme", {
 	group = group("_colorscheme_overrides"),
 	callback = function()
 		local get = function(name) return vim.api.nvim_get_hl(0, { name = name, link = false }) end
-		local statusline, cursorline, normal = get("StatusLine"), get("CursorLine"), get("Normal")
+		local cursorline, normal = get("CursorLine"), get("Normal")
 		local set = vim.api.nvim_set_hl
-		set(0, "SLCopilot", { fg = "#6CC644", bg = statusline.bg })
 		set(0, "SLGitIcon", { fg = "#E8AB53", bg = cursorline.bg })
 		set(0, "SLBranchName", { fg = normal.fg, bg = cursorline.bg })
 		require("core.breadcrumbs").get_winbar()
