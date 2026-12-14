@@ -278,7 +278,9 @@ fi
 export NVM_DIR="$HOME/.nvm"
 if [[ -s "$NVM_DIR/nvm.sh" ]]; then
   () {
-    local def="$(<"$NVM_DIR/alias/default" 2>/dev/null)" bin
+    # No alias/default when nvm has never installed a Node (e.g. node from Homebrew).
+    local def= bin
+    [[ -r "$NVM_DIR/alias/default" ]] && def="$(<"$NVM_DIR/alias/default")"
     bin=( "$NVM_DIR"/versions/node/v${${def#v}:-x}*/bin(N/nOn[1]) )
     [[ -z "$bin" ]] && bin=( "$NVM_DIR"/versions/node/*/bin(N/nOn[1]) )
     [[ -n "$bin" ]] && path=("$bin[1]" $path)

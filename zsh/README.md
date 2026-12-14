@@ -11,10 +11,29 @@ Shell config, split by when zsh loads each file, for several machines.
 | `zshrc` | interactive shells | plugins, prompt, aliases, functions, then the host file |
 | `p10k.zsh` | from `zshrc` | prompt theme (`p10k configure` to change) |
 | `hosts/` | one file, from `zshrc` | per-machine paths and aliases |
+| `test-startup.sh` | by hand, and from `install/test-install.sh` | fails if starting a shell prints an error |
 
 Install zsh first, then `./install/install.sh` links these and makes zsh the
 default shell. `zshenv` is linked to both `~/.zshenv` and `~/.config/zsh/.zshenv`:
 nested shells read `$ZDOTDIR/.zshenv`.
+
+## Startup errors
+
+Each machine has a different set of tools installed, so these files only read
+a file or run a tool after checking it is there (`[[ -r file ]]`, `[[ -s file ]]`,
+`command -v tool`). Putting `2>/dev/null` on a read is not enough: it comes too
+late to hide the error for a missing file.
+
+```sh
+zsh/test-startup.sh   # run after editing these files
+```
+
+It starts interactive shells through a terminal, the way a new tab does: with
+nothing installed, with partial nvm installs, and on this machine as it is.
+It fails on any error line, such as
+`(anon):1: no such file or directory: ~/.nvm/alias/default`. That error came
+from a Mac where nvm was installed but had never installed a Node (node came
+from Homebrew).
 
 ## PATH
 

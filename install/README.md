@@ -10,7 +10,7 @@
 | `lib/tools.sh` | Install planning, package-manager adapters, GitHub/cargo fallbacks, custom installers. |
 | `lib/bootstrap.sh` | eget and bob helpers, shared with `install-lvim.sh`. |
 | `test-manifest.sh` | Network-free check of the manifest. |
-| `test-install.sh` | Smoke test of a full (`everything`) install. |
+| `test-install.sh` | Smoke test of a full (`everything`) install, including [`zsh/test-startup.sh`](../zsh/README.md#startup-errors). |
 | `test-lvim-lsps.sh` | Checks that every configured LunarVim LSP client attaches. |
 
 Everything is POSIX sh (bash, dash, busybox ash) and safe to re-run: correct links and present

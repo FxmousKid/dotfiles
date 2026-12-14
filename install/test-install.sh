@@ -56,6 +56,7 @@ nvim --headless -c 'quitall' >/dev/null
 PATH="$HOME/Releases/nvim/v0.10.4/bin:$PATH" lvim --headless -c 'quitall' >/dev/null
 zsh -lic 'command -v nvim lvim atuin zellij yazi lazygit >/dev/null'
 zellij setup --check >/dev/null
+zsh "$ROOT/zsh/test-startup.sh"
 
 tmux_socket="dotfiles-smoke-$$"
 tmux -L "$tmux_socket" -f "$HOME/.tmux.conf" start-server
