@@ -64,6 +64,7 @@ Tap a tile to open that folder's README.
 <h3 align="center">Desktop &amp; keyboard</h3>
 <p align="center">
   <a href="karabiner/README.md" title="karabiner (macOS)"><img alt="karabiner" width="88" src="assets/icons/karabiner.svg"></a>
+  <a href="CrossOver/README.md" title="CrossOver (macOS)"><img alt="crossover" width="88" src="assets/icons/crossover.svg"></a>
   <a href="hyprland/README.md" title="hyprland (Linux)"><img alt="hyprland" width="88" src="assets/icons/hyprland.svg"></a>
   <a href="gnome/README.md" title="gnome (Linux)"><img alt="gnome" width="88" src="assets/icons/gnome.svg"></a>
   <a href="Xmodmap/README.md" title="Xmodmap (Linux)"><img alt="xmodmap" width="88" src="assets/icons/xmodmap.svg"></a>

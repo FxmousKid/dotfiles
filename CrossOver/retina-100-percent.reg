@@ -1,0 +1,15 @@
+Windows Registry Editor Version 5.00
+
+; CrossOver on a Retina Mac: sharp picture, no Windows scaling.
+; RetinaMode "y" is CrossOver's "High Resolution Mode" checkbox.
+; Ticking that box also sets LogPixels to 0xc0 (192 DPI = 200 %).
+; 0x60 (96 DPI = 100 %) stops DPI-aware games from halving sizes and the mouse.
+
+[HKEY_CURRENT_USER\Software\Wine\Mac Driver]
+"RetinaMode"="y"
+
+[HKEY_CURRENT_USER\Control Panel\Desktop]
+"LogPixels"=dword:00000060
+
+[HKEY_CURRENT_USER\Software\Wine\Fonts]
+"LogPixels"=dword:00000060

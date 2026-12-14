@@ -26,6 +26,7 @@ xmodmap|5A5A5A|mono:X
 halloy|8338EC|mono:H
 install|FB7233|si:homebrew
 notes|0B66C3|si:markdown
+crossover|8A1538|mono:C
 "
 
 # shared header/footer
